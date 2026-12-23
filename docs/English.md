@@ -23,4 +23,4 @@ Use **Settings → Check for updates** or opt in to automatic updates at startup
 
 Wave stores download URLs including query parameters in plain text in `%LOCALAPPDATA%\Akis\library.json`. Do not post private links or this file in issues. Browser cookies are not copied. The extension may pass the player’s origin with media links.
 
-[Build instructions](Build.md) · [Third-party notices](../THIRD-PARTY.md)
+[Build instructions](Build.md) · [MIT license](../LICENSE) · [Third-party notices](../THIRD-PARTY.md)

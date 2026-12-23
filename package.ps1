@@ -15,6 +15,6 @@ foreach($project in 'src','bridge'){
 }
 node build-firefox.cjs
 if($LASTEXITCODE){throw 'Firefox build failed'}
-Copy-Item -Path extension,out/firefox,out/media,notices,THIRD-PARTY.md -Destination $dest -Recurse -Force
+Copy-Item -Path extension,out/firefox,out/media,notices,LICENSE,THIRD-PARTY.md -Destination $dest -Recurse -Force
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /Q setup.iss
 if($LASTEXITCODE){throw 'Installer build failed'}

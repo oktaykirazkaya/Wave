@@ -40,4 +40,4 @@ Yalnızca indirme iznin olan içerikleri kullan. DRM korumalı yayınlar destekl
 
 İndirme adresleri sorgu parametreleriyle birlikte `%LOCALAPPDATA%\Akis\library.json` içinde düz metin olarak saklanır. Hata bildirirken bu dosyayı, özel bağlantıları veya imzalı URL’leri paylaşma.
 
-[Derleme ve test](docs/Build.md) · [Üçüncü taraf bileşenleri](THIRD-PARTY.md)
+[Derleme ve test](docs/Build.md) · [MIT lisansı](LICENSE) · [Üçüncü taraf bileşenleri](THIRD-PARTY.md)
