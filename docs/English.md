@@ -4,7 +4,7 @@
 
 Run the **Wave-Setup-…exe** installer and select English. The installer includes .NET and the media tools. Choose **New download**, paste one HTTP or HTTPS link per line and select a destination. Wave runs up to three downloads at once and supports four parallel ranges when the server allows safe resumption.
 
-![Wave showing sample downloads and the speed history](wave.png)
+![Wave showing sample downloads and the speed history](wave-en.png)
 
 ## Browser integration
 
