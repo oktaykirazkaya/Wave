@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+out/
+
+node_modules/
+.taste-skill/
+*.user
+*.pfx
+*.key
+*.pem
+.env*

@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "Wave Download Manager",
+  "version": "0.4.13",
+  "description": "Dosya bağlantılarını doğrudan Wave indirme yöneticisinde açar.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus",
+    "nativeMessaging",
+    "webRequest"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Wave ile indir",
+    "default_icon": {
+      "16": "wave16.png",
+      "32": "wave32.png",
+      "48": "wave48.png",
+      "96": "wave96.png",
+      "128": "wave128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "js": [
+        "download.js"
+      ]
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "js": [
+        "sources.js",
+        "video.js"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "wave16.png",
+    "32": "wave32.png",
+    "48": "wave48.png",
+    "96": "wave96.png",
+    "128": "wave128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApTh1e9vuZV+/43gVQdLZawyj3jEYKH1pUaLPvW/YfejztoiDzA8cLlFGbafUlv2Q7GRybpSCqA2gWl+aSYKGoMOsFa3+K2y6828alTKBkirm9DQ3na1Ptk/qS2quB0HdFGxk/Tn02HWWJeax8QUAK4CehzcihdGfdewYZCpgDq0IkeKZFRrn6D0kRqay9bzFV6KJAG3sF2891xYQbu+e4/li/eFtuKHPbmQU3Z2NNtY58Q9rbwvin3wFHb2vleadPrSrRe1Oovxrh+Gja51d6jIOCFDpkXzE9BGKewG82Y+A48/Ud8kQWh1XKNmweUwi8WNLO8zbKBAnC3rJmIWjGQIDAQAB",
+  "background": {
+    "service_worker": "chrome-worker.js"
+  },
+  "commands": {
+    "wave-save": {
+      "suggested_key": {
+        "default": "Alt+Shift+W"
+      },
+      "description": "Açık bağlantıyı Wave ile indir"
+    }
+  },
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
+}

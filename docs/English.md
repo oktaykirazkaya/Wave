@@ -1,0 +1,26 @@
+﻿# Wave Download Manager
+
+[Download for Windows x64](https://github.com/oktayoss/Wave/releases/latest) · [Türkçe](../README.md) · [Report an issue](https://github.com/oktayoss/Wave/issues)
+
+Run the **Wave-Setup-…exe** installer and select English. The installer includes .NET and the media tools. Choose **New download**, paste one HTTP or HTTPS link per line and select a destination. Wave runs up to three downloads at once and supports four parallel ranges when the server allows safe resumption.
+
+![Wave showing sample downloads and the speed history](wave.png)
+
+## Browser integration
+
+Select **Connect browser → Enable integration** and open the extension folder from Wave.
+
+- Firefox — use **Load Temporary Add-on** at `about:debugging#/runtime/this-firefox` and select `firefox/manifest.json`. Repeat after restarting Firefox.
+- Chrome and Edge — open `chrome://extensions` or `edge://extensions`, enable developer mode and load the unpacked `extension` directory.
+
+Refresh the page. Use the context menu or **Alt + Shift + W** to send a file. You can turn off automatic capture in the extension menu.
+
+Supported videos can be saved as MKV. **≈** marks an estimate. Paused video transfers restart from the beginning. Some YouTube sources require Node.js. Only download content you have permission to save. DRM and authenticated streams may be unavailable.
+
+## Updates and privacy
+
+Use **Settings → Check for updates** or opt in to automatic updates at startup. Wave checks GitHub Releases, validates the installer signature and version and waits for active transfers to finish. The detached signature is for Wave’s updater.
+
+Wave stores download URLs including query parameters in plain text in `%LOCALAPPDATA%\Akis\library.json`. Do not post private links or this file in issues. Browser cookies are not copied. The extension may pass the player’s origin with media links.
+
+[Build instructions](Build.md) · [Third-party notices](../THIRD-PARTY.md)
