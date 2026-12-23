@@ -4,9 +4,11 @@
 <p align="center"><a href="https://github.com/oktayoss/Wave/releases/latest"><img alt="Windows için indir" src="https://img.shields.io/badge/Windows_x64-Wave'i_indir-205BC6?style=for-the-badge"></a></p>
 <p align="center"><a href="https://github.com/oktayoss/Wave/releases">Sürümler</a> · <a href="docs/English.md">English</a> · <a href="https://github.com/oktayoss/Wave/issues">Sorun bildir</a> · <a href="https://buymeacoffee.com/oktayoss">Destek ol</a></p>
 
-Bağlantıları topluca ekle, indirme hızını sınırla ve dosyalarını türlerine göre klasörlere ayır. Wave aynı anda üç dosya indirebilir. Sunucu destekliyorsa büyük dosyaları dört parçaya böler ve kesilen indirmeleri kaldığı yerden sürdürür.
+Bağlantıları topluca ekle, indirme hızını sınırla ve dosyalarını türlerine göre klasörlere ayır. Kuyruk ve planlama ekranından aynı anda indirilecek dosya sayısını 1 ile 6 arasında ayarlayabilir, indirmeleri geceye bırakabilirsin. Sunucu destekliyorsa büyük dosyaları dört parçaya böler ve kesilen indirmeleri kaldığı yerden sürdürür.
 
-![Wave’in koyu temasında hız grafiği, indirme kuyruğu ve ilerleme çubukları. Örnek veriler kullanılmıştır.](docs/wave.png)
+![Wave’in indirme rafı ve seçili kitabın arka kapağı. Örnek veriler kullanılmıştır.](docs/wave.png)
+
+Modern görünümde her dosya rafta bir kitap olarak görünür. Boyutu bilinen indirmelerde su seviyesi ilerlemeyi gösterir. Kitaba tıklayarak kaynağına, konumuna ve indirme işlemlerine ulaşabilirsin. Yedi gün sonra sabitlenmemiş kitaplar Depo filtresinde de görünür. Dosyaların diskteki konumu değişmez.
 
 ## İlk indirme
 

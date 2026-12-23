@@ -21,9 +21,18 @@ public class Job
     public long Total { get; set; }
     public int Parts { get; set; }
     public bool Complete { get; set; }
+    public DateTime? Scheduled {get;set;}
+    public int Priority {get;set;}
+    public int Rate {get;set;}
+    public bool Pinned {get;set;}
+    public bool Reviewed {get;set;}
+    public DateTime? FinishedAt {get;set;}
+    public int EffectiveRate(int global)=>Rate<=0?global:global<=0?Rate:Math.Min(global,Rate);
+    internal double NextSlot;
     public int Quality {get;set;} = -1;
     public string? Capture;
     public long Received;
+    public readonly long[] SegmentBytes=new long[4];
     public long Previous;
     public double Speed;
     public volatile int Retry;
@@ -61,14 +70,14 @@ public class Transfer(HttpClient client)
     public volatile int Kbps;
     readonly object gate=new();
     double next;
-    async Task Limit(int bytes,CancellationToken ct) {
+    async Task Limit(Job job,int bytes,CancellationToken ct) {
         double wait;
         lock(gate){
             int rate=Kbps;
-            if(rate<=0){ next=0;return; }
             long now=Environment.TickCount64;
-            next=Math.Max(next,now)+bytes*1000d/(1024d*rate);
-            wait=next-now;
+            next=rate<=0?now:Math.Max(next,now)+bytes*1000d/(1024d*rate);
+            job.NextSlot=job.Rate<=0?now:Math.Max(job.NextSlot,now)+bytes*1000d/(1024d*job.Rate);
+            wait=Math.Max(next,job.NextSlot)-now;
         }
         await Task.Delay((int)wait,ct);
     }
@@ -101,14 +110,15 @@ public class Transfer(HttpClient client)
         while (true) {
             timeout.CancelAfter(TimeSpan.FromSeconds(45));
             int n;
-            try { n = await input.ReadAsync(buffer.AsMemory(0,Kbps is >0 and <64?Math.Max(256,Kbps*256):buffer.Length), timeout.Token); }
+            try { n = await input.ReadAsync(buffer.AsMemory(0,j.EffectiveRate(Kbps) is >0 and <64?Math.Max(256,j.EffectiveRate(Kbps)*256):buffer.Length), timeout.Token); }
             catch(IOException e) { throw new HttpRequestException("Bağlantı kesildi.",e); }
             if (n == 0) break;
             count += n;
             if (expected >= 0 && count > expected) throw new IOException("Beklenmeyen veri boyutu.");
             timeout.CancelAfter(Timeout.Infinite);
-            await Limit(n,ct);
+            await Limit(j,n,ct);
             await output.WriteAsync(buffer.AsMemory(0,n), ct);
+            Interlocked.Add(ref j.SegmentBytes[index], n);
             Interlocked.Add(ref j.Received, n);
         }
         if (expected >= 0 && count != expected) throw new HttpRequestException("Aktarım yarıda kesildi.");
@@ -147,7 +157,7 @@ public class Transfer(HttpClient client)
         j.Quality=0;
         j.Name=Path.ChangeExtension(j.Name,".mkv");
         save();
-        await Media.Run(j,Kbps,ct);
+        await Media.Run(j,j.EffectiveRate(Kbps),ct);
         return true;
     }
 
@@ -173,7 +183,7 @@ public class Transfer(HttpClient client)
             j.Received = 0;
             for (int i=0; i<parts; i++) {
                 if (j.Size(i) > (i==parts-1 ? length-step*i : step)) File.Delete(j.Part(i));
-                j.Received += j.Size(i);
+                j.Received += j.SegmentBytes[i]=j.Size(i);
             }
             j.Previous = j.Received;
             save();

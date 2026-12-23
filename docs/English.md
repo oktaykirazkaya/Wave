@@ -2,9 +2,11 @@
 
 [Download for Windows x64](https://github.com/oktayoss/Wave/releases/latest) · [Türkçe](../README.md) · [Report an issue](https://github.com/oktayoss/Wave/issues)
 
-Run the **Wave-Setup-…exe** installer and select English. The installer includes .NET and the media tools. Choose **New download**, paste one HTTP or HTTPS link per line and select a destination. Wave runs up to three downloads at once and supports four parallel ranges when the server allows safe resumption.
+Run the **Wave-Setup-…exe** installer and select English. The installer includes .NET and the media tools. Choose **New download**, paste one HTTP or HTTPS link per line and select a destination. Wave runs one to six downloads at once and supports four parallel ranges when the server allows safe resumption.
 
-![Wave showing sample downloads and the speed history](wave-en.png)
+In Modern view, each download appears as a book. When the total size is known, the water level shows progress. Select a book to see its source, location and controls. After seven days, unpinned books also appear in Archive. Files stay in their original folders. Use **Queue & schedule** to set concurrency and plan overnight transfers.
+
+![Wave showing sample books and the speed history](wave-en.png)
 
 ## Browser integration
 

@@ -10,6 +10,7 @@ public partial class MainWindow {
     }
     bool checking;
     async Task Check(bool manual,System.Windows.Window? settings=null){
+        if(App.Isolated){updateStatus=T("Güncellemeler kurulu sürümden yönetilir.","Updates are managed by the installed version.");return;}
         if(checking||closing||(!manual&&!data.Auto))return;
         checking=true;
         try{

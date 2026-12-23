@@ -12,7 +12,7 @@ public partial class MainWindow
     readonly Forms.NotifyIcon tray=new();
     void SetupTray(){
         tray.Icon=System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
-        tray.Text="Wave Download Manager";
+        tray.Text=App.Isolated?"Wave 0.6 · Raf":"Wave Download Manager";
         tray.MouseClick+=(_,e)=>{if(e.Button==Forms.MouseButtons.Left)Restore();};
         tray.Visible=true;
         StateChanged+=(_,_)=>{
@@ -41,7 +41,7 @@ public partial class MainWindow
         ["İlk indirmeni başlat"]="Start your first download",["Dosya bulunamadı"]="No files found",
         ["Bir bağlantı yapıştır veya tarayıcıdan gönder."]="Paste a link or send it from your browser.",
         ["Başka bir filtre veya dosya adı dene."]="Try a different filter or file name.",["Aktif indirme yok"]="No active downloads",
-        ["Yeni indirmelerin konumu"]="Choose download folder",["Klasörde göster"]="Show in folder",["Duraklat"]="Pause",
+        ["Planlandı"]="Scheduled",["Yeni indirmelerin konumu"]="Choose download folder",["Klasörde göster"]="Show in folder",["Duraklat"]="Pause",
         ["Sürdür"]="Resume",["Varsayılan tarayıcıda aç"]="Open in browser",["Listeden kaldır"]="Remove from list",
         ["Bağlantı zaman aşımına uğradı."]="Connection timed out."
     };
@@ -192,6 +192,7 @@ public partial class MainWindow
         w.Closed+=(_,_)=>updateLabel=null;
         var check=Btn(releases,T("Güncellemeleri kontrol et","Check for updates"),async()=>await Check(true,w));
         check.ToolTip="github.com/"+Release.Repo+"/releases";
+        var notify=Toggle(releases,T("İndirme bildirimleri","Download notifications"),data.Notify);
         var actions=new DockPanel{Margin=new Thickness(0,6,0,0)};
         b.Children.Add(actions);
         var guide=Btn(actions,T("Wave rehberini aç","Open Wave guide"),Guide);
@@ -202,7 +203,7 @@ public partial class MainWindow
             if(!int.TryParse(limit.Text,out int rate)||rate<0){error.Visibility=Visibility.Visible;error.Text=T("Geçerli bir sayı gir.","Enter a valid number.");return;}
             data.Retro=layout()==1;data.English=lang()==1;data.Dark=dark.IsChecked==true;data.Pack=pack;
             data.SortByType=sort.IsChecked==true;
-            data.Limit=rate;data.Auto=auto.IsChecked==true;data.Tray=minimize.IsChecked==true;
+            data.Limit=rate;data.Auto=auto.IsChecked==true;data.Notify=notify.IsChecked==true;data.Tray=minimize.IsChecked==true;
             Save();saved=true;Apply();Refresh();w.Close();
         },true);
         DockPanel.SetDock(saveButton,Dock.Right);saveButton.Width=154;
@@ -224,6 +225,7 @@ public partial class MainWindow
                 T("Geliştirici modunu aç ve Paketlenmemiş öğe yükle ile extension klasörünü seç.","Enable developer mode and select the extension folder with Load unpacked."));
             Btn(c,T("Eklenti klasörünü aç","Open extension folder"),()=>Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,firefox?"firefox":"extension")){UseShellExecute=true}));
         }
+        if(App.Isolated){Label(b,T("Tarayıcı bağlantısı kurulu sürümde kalır.","The installed version keeps browser integration."));win.ShowDialog();return;}
         var state=Label(b,"");
         Btn(b,T("Bağlantıyı etkinleştir","Enable integration"),()=>{
             Bridge.Register();
@@ -305,10 +307,13 @@ public partial class MainWindow
         void Detect()=>((Border)video.Parent).Visibility=input.Text.Split('\n').Any(x=>Job.Valid(x.Trim())&&Stream(x.Trim()))?Visibility.Visible:Visibility.Collapsed;
         input.TextChanged+=(_,_)=>Detect(); Detect();
         var error=Label(b,"",13,"Error");error.Visibility=Visibility.Collapsed;
+        var options=PlanFields(b,null);
         bool accepted=false;
         var startButton=Btn(b,T("↓   İndirmeyi başlat","↓   Start download"),()=>{
             var lines=Links();
             if(lines.Length==0||!lines.All(Job.Valid)){error.Visibility=Visibility.Visible;error.Text=T("Bağlantıları kontrol et.","Check the links.");return;}
+            if(!options.Read(out var when,out var rate))return;
+            if(!CheckCopies(lines))return;
             var batch=new List<Job>();
             foreach(var line in lines){
                 var (field,name)=edits[line];
@@ -323,10 +328,10 @@ public partial class MainWindow
                 var changed=custom!=Path.GetFileNameWithoutExtension(name);
                 int q=Stream(line)?new[]{0,2160,1440,1080,720,480,360}[quality()]:-1;
                 var player=line==url?source:null;
-                batch.Add(new Job{Url=line,Folder=root,SortByType=autoFolder.IsChecked==true,Name=name,CustomStem=changed?custom:null,Quality=q,Origin=player?.Origin,Referer=player?.Referer});
+                batch.Add(new Job{Url=line,Scheduled=when,State=when==null?"Sırada":"Planlandı",Rate=rate,Priority=options.Priority(),Folder=root,SortByType=autoFolder.IsChecked==true,Name=name,CustomStem=changed?custom:null,Quality=q,Origin=player?.Origin,Referer=player?.Referer});
             }
             foreach(var job in batch)data.Jobs.Insert(0,job);
-            Save();accepted=lines.Contains(url);if(accepted && link?.EndsWith(".native.tmp.link")==true){data.Jobs.First(j=>j.Url==url).Capture=link;link=null;}win.Close();filter=0;category=0;Search.Clear();Pump();
+            Save();accepted=lines.Contains(url);if(accepted && when!=null){Bridge.Reply(link,true);link=null;}if(accepted && link?.EndsWith(".native.tmp.link")==true){data.Jobs.First(j=>j.Url==url).Capture=link;link=null;}win.Close();ShowDownloads();filter=0;category=0;typeFilter=null;scheduledOnly=false;Search.Clear();Pump();
         },true);
         var dock=(DockPanel)((Border)win.Content).Child;
         b.Children.Remove(startButton);b.Children.Remove(error);

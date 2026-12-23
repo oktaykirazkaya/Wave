@@ -1,0 +1,75 @@
+﻿#if PREVIEW_SMOKE
+using System.Windows;
+using System.IO;
+using System.Windows.Media.Imaging;
+namespace Akis;
+public partial class MainWindow{
+    public async Task Smoke(){
+        data.Notify=false;data.Parallel=1;
+        QueueSamples();
+        var high=data.Jobs.Single(j=>j.Priority==1);
+        var scheduled=data.Jobs.Single(j=>j.Scheduled!=null);
+        if(data.Jobs.Count(j=>Match(j,1))!=1 || data.Jobs.Count(j=>Match(j,5))!=1)throw new Exception("Filter count");if(high.Stop==null||data.Jobs.Count(j=>j.Stop!=null)!=1)throw new Exception("Priority");
+        await Task.Delay(1800);
+        if(high.Received<1||high.Received>650000)throw new Exception("Rate");
+        PauseAll(this,new());
+        await Task.Delay(500);
+        if(high.Stop!=null||high.Parts!=4||scheduled.Scheduled==null)throw new Exception("Pause");
+        foreach(var j in data.Jobs)j.Rate=2048;
+        data.Parallel=2;
+        scheduled.Scheduled=DateTime.Now.AddSeconds(-1);
+        CheckSchedule();
+        if(scheduled.Stop==null)throw new Exception("Schedule");
+        ResumeAll(this,new());
+        await Task.Delay(860);
+        UpdateLayout();
+        var root=(FrameworkElement)Content;
+        var bmp=new RenderTargetBitmap((int)root.ActualWidth,(int)root.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(root);
+        var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bmp));
+        using(var output=File.Create("out/preview.png"))enc.Save(output);
+        OpenShelf(false);await Task.Delay(500);Snapshot("shelf-active");
+        ShowDownloads();Refresh();
+        for(int i=0;i<60 && data.Jobs.Any(j=>!j.Complete);i++)await Task.Delay(200);
+        foreach(var job in data.Jobs){
+            if(!job.Complete||job.FinishedAt==null)throw new Exception(job.Name+" "+job.Error);
+            var bytes=File.ReadAllBytes(job.Target);
+            var row="Wave,Preview,2026\r\n"u8.ToArray();
+            if(bytes.Length!=job.Total)throw new Exception("Size");
+            for(int k=0;k<bytes.Length;k++)if(bytes[k]!=row[k%row.Length])throw new Exception("Integrity");
+        }
+        void Snapshot(string name){
+            UpdateLayout();
+            var img=new RenderTargetBitmap((int)root.ActualWidth,(int)root.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+            img.Render(root);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(img));
+            using var save=File.Create("out/"+name+".png");encoder.Save(save);
+        }
+        OpenShelf(false,true);await Task.Delay(400);while(DisplayFraction(displayBooks[0]) is <.53 or >.78)await Task.Delay(80);Snapshot("shelf");
+        if(!DownloadPage.IsVisible||!ShelfPage.IsVisible)throw new Exception("Inline shelf");
+        Search.Text="Ders kaydı";
+        if(!displayBooks.Any(x=>x.Id==chosen&&x.Name.StartsWith("Ders")))throw new Exception("Shelf search");
+        Search.Clear();filter=3;Refresh();
+        if(bookLabels.Count!=0||chosen==null)throw new Exception("Shelf filter");
+        data.English=true;Apply();
+        string[] names=["Atlas - Episode 04","Atlas - Episode 03","Lecture 12","Lab video","Camping trip","Trailer","User guide","Statics notes","Materials lab","Draft report","Blender Studio","Design assets","Drivers","Setup","Atlas - Episode 02","Project files","Notes"];
+        for(int i=0;i<names.Length;i++)displayBooks[i].Name=names[i]+Path.GetExtension(displayBooks[i].Name);
+        OpenShelf(false,true);await Task.Delay(400);while(DisplayFraction(displayBooks[0]) is <.53 or >.78)await Task.Delay(80);Snapshot("shelf-en");
+        data.English=false;Apply();
+        OpenShelf(false);await Task.Delay(400);Snapshot("real");
+        if(high.SegmentBytes.Sum()!=high.Total || high.SegmentBytes.Any(x=>x!=high.Total/4))throw new Exception("Segment counters");
+        high.FinishedAt=DateTime.Now.AddDays(-8);
+        if(!Archived(high,DateTime.Now))throw new Exception("Archive");
+        OpenShelf(true);await Task.Delay(250);Snapshot("archive");
+        high.Pinned=true;
+        if(Archived(high,DateTime.Now))throw new Exception("Pin");
+        ShowDownloads();Refresh();
+        void Inspect(Action open){
+            Dispatcher.InvokeAsync(()=>{foreach(Window w in OwnedWindows.Cast<Window>().ToArray())w.Close();},System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            open();
+        }
+        Inspect(Stats);Inspect(()=>Detail(high));Inspect(()=>Plans(this,new()));Inspect(()=>ShowAdd("https://example.org/test.zip"));
+        data.English=true;data.Retro=true;Apply();Refresh();Inspect(()=>Settings(this,new()));
+        File.WriteAllText("out/qa-result.txt","PASS shelf, archive, pinning, part counters, priority, parallel limit, scheduled start, rate, pause/resume, 10 MiB byte comparison, dialogs, EN retro.");
+    }
+}
+#endif

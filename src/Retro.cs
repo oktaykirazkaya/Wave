@@ -37,7 +37,7 @@ public partial class MainWindow {
     void RetroOpen(Job j){
         if(j.Complete)Process.Start("explorer.exe","/select,\""+j.Target+"\"");
         else if(j.Error?.StartsWith("HTTP 40")==true&&Job.Valid(j.Url))Process.Start(new ProcessStartInfo(new Uri(j.Url).AbsoluteUri){UseShellExecute=true});
-        else if(j.Stop==null){j.State="Sırada";Pump();}
+        else if(j.Stop==null){j.Scheduled=null;j.State="Sırada";Save();Pump();}
     }
     void SetupRetro(){
         Modern.Visibility=data.Retro?Visibility.Collapsed:Visibility.Visible;
@@ -64,7 +64,7 @@ public partial class MainWindow {
             button.Padding=new Thickness(8,5,8,5);button.Margin=new Thickness(1);
         }
         Tool("\uE710",T("URL ekle","Add URL"),()=>ShowAdd(""));
-        Tool("\uE768",L("Sürdür"),()=>RetroAction(j=>{if(!j.Complete&&j.Stop==null){j.State="Sırada";Pump();}}));
+        Tool("\uE768",L("Sürdür"),()=>RetroAction(j=>{if(!j.Complete&&j.Stop==null){j.Scheduled=null;j.State="Sırada";Save();Pump();}}));
         Tool("\uE769",L("Duraklat"),()=>RetroAction(j=>{
             if(j.Stop!=null)j.Stop.Cancel();
             else if(j.State=="Sırada"){j.State=filters[2];Bridge.Reply(j.Capture,false);j.Capture=null;Refresh();}
@@ -80,7 +80,11 @@ public partial class MainWindow {
         Tool("\uE838",T("Klasör","Folder"),()=>Process.Start(new ProcessStartInfo(Selected?.Folder??data.Folder){UseShellExecute=true}));
         Tool("\uE8B7",T("Konum seç","Save to"),()=>Choose(this,new()));
         Tool("\uE774",T("Tarayıcı","Browser"),()=>Connect(this,new()));
+        Tool("\uE823",T("Kuyruk","Queue"),()=>Plans(this,new()));
+        Tool("\uE946",T("Ayrıntılar","Details"),()=>RetroAction(Detail));
         Tool("\uE713",T("Ayarlar","Settings"),()=>Settings(this,new()));
+        Tool("\uE9D2",T("İstatistik","Stats"),Stats);
+        Tool("\uE7C1",T("Örnek","Sample"),Samples);
         Table.Columns.Clear();
         void Column(string label,string key,int width,string? sort=null){
             Table.Columns.Add(new DataGridTextColumn{Header=label,Binding=new Binding(key){Mode=BindingMode.OneWay},Width=width==0?new DataGridLength(1,DataGridLengthUnitType.Star):new DataGridLength(width),MinWidth=width==0?200:65,SortMemberPath=sort??key});
