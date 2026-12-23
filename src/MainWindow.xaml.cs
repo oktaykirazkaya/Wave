@@ -62,7 +62,7 @@ public partial class MainWindow : Window
         Application.Current.SessionEnding+=(_,_)=>closing=true;
         Loaded+=async (_,_)=>{
             var check=Check(false);
-            if(!App.Isolated && !data.GuideSeen && !Directory.EnumerateFiles(App.Root,"*.tmp.link").Any())Guide();
+            if(!App.Isolated && (!data.GuideSeen || Environment.GetCommandLineArgs().Contains("--guide")) && !Directory.EnumerateFiles(App.Root,"*.tmp.link").Any())Guide();
             await check;
         };
         foreach(var j in data.Jobs) {
@@ -131,6 +131,7 @@ public partial class MainWindow : Window
         var url=File.ReadAllText(link);
         File.Delete(link);
         Restore();
+        if(Tour.IsVisible)EndGuide();
         if(url.StartsWith('{')){
             try{
                 var source=JsonSerializer.Deserialize<PlayerLink>(url);
@@ -203,6 +204,7 @@ public partial class MainWindow : Window
             Nav.Children.Add(b);if(i==focusIndex)b.Focus();
         }
         PreviewNav();
+        if(Tour.Visibility==Visibility.Visible)Dispatcher.InvokeAsync(PositionGuide);
         updates.Clear();
         var visible=jobs.Where(j=>Match(j,filter)&&MatchesPreview(j)&&(!storage||Archived(j,DateTime.Now))).ToList();
         if(data.Retro)visible=RefreshRetro(visible);

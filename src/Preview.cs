@@ -15,6 +15,7 @@ sealed class SampleHandler():DelegatingHandler(new HttpClientHandler{UseCookies=
     public const string Host="sample.wave.invalid";
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct){
         if(request.RequestUri?.Host!=Host)return base.SendAsync(request,ct);
+#if PREVIEW_SMOKE
         int size=request.RequestUri.AbsolutePath switch{"/Atlas.txt"=>6*1048576,"/Veri.csv"=>3*1048576,_=>1048576};
         var range=request.Headers.Range?.Ranges.FirstOrDefault();
         int start=(int)(range?.From??0),end=(int)(range?.To??size-1);
@@ -26,6 +27,9 @@ sealed class SampleHandler():DelegatingHandler(new HttpClientHandler{UseCookies=
         result.Headers.ETag=new EntityTagHeaderValue("\"sample-"+size+"\"");
         if(range!=null)result.Content.Headers.ContentRange=new ContentRangeHeaderValue(start,end,size);
         return Task.FromResult(result);
+#else
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Gone));
+#endif
     }
 }
 public partial class MainWindow{
@@ -39,6 +43,7 @@ public partial class MainWindow{
             e.Handled=true;
         };
         PreviewDrop+=(_,e)=>{
+            if(Tour.IsVisible){e.Handled=true;return;}
             e.Handled=true;
             try{
                 if(e.Data.GetData(DataFormats.FileDrop) is string[] paths && paths.Length==1)Import(paths[0]);
@@ -46,6 +51,7 @@ public partial class MainWindow{
             }catch(Exception ex){Notice(ex.Message);}
         };
         PreviewKeyDown+=(_,e)=>{
+            if(Tour.IsVisible){if(e.Key==Key.Escape){e.Handled=true;EndGuide();}else if(Keyboard.Modifiers==ModifierKeys.Control)e.Handled=true;return;}
             if(Keyboard.Modifiers!=ModifierKeys.Control)return;
             if(e.Key==Key.N){e.Handled=true;ShowAdd("");}
             if(e.Key==Key.F){e.Handled=true;Search.Focus();Search.SelectAll();}
@@ -87,6 +93,7 @@ public partial class MainWindow{
         if(typeFilter!=null||scheduledOnly||storage)foreach(Button b in Nav.Children){b.Background=Brushes.Transparent;b.Foreground=Paint("RailText");}
         void Entry(string title,string glyph,Action run,bool active=false){
             var btn=Btn(Nav,"",run);
+            btn.Tag=glyph;
             btn.Background=active?Paint("Choice"):Brushes.Transparent;
             btn.Foreground=Paint(active?"Link":"RailText");
             btn.Margin=new Thickness(0,1,0,1);btn.Padding=new Thickness(11,7,8,7);
@@ -107,24 +114,11 @@ public partial class MainWindow{
         Entry(T("Liste içe aktar","Import list"),"\uE8B5",()=>{
             var dlg=new OpenFileDialog{Filter="TXT|*.txt"};if(dlg.ShowDialog(this)==true)Import(dlg.FileName);
         });
-        Entry(T("Deneme kuyruğu","Sample queue"),"\uE768",Samples);
         var names=new[]{"",T("Arşivler","Archives"),T("Belgeler","Documents"),T("Müzik","Music"),T("Programlar","Programs"),"Video",T("Resimler","Pictures"),T("Diğer","Other")};
         foreach(var group in jobs.Select(x=>(FileGroup)Category(x)).Distinct().Order())
             Entry(names[(int)group],"kind"+(int)group,()=>Select(group),typeFilter==group);
     }
-    internal void ShowDemo()=>Samples();
-    void DemoClick(object sender,RoutedEventArgs e)=>Samples();
-    void Samples(){
-        var win=Sheet(T("Deneme kuyruğu","Sample queue"),"\uE768",out var b);
-        Label(b,T("3 yerel dosya • 10 MB","3 local files • 10 MB"),18,"Text");
-        Label(b,T("İnternet kullanılmaz. Örnek dosyalar önizleme klasörüne yazılır. İndirmeleri duraklatabilir, sürdürebilir ve ayrıntılardan hızlarını değiştirebilirsin.","No network needed. Sample files are written to the preview folder. Pause, resume or edit their speed in Details."));
-        Label(b,"Atlas.txt    ·    6 MB    ·    160 KB/s\nVeri.csv    ·    3 MB    ·    96 KB/s\nWave.txt    ·    1 MB    ·    "+T("1 dakika sonra","in 1 minute"));
-        Btn(b,T("Denemeyi başlat","Start sample queue"),()=>{
-            if(data.Jobs.Any(x=>!x.Complete&&x.Url.StartsWith("https://"+SampleHandler.Host+"/"))){Notice(T("Önce mevcut deneme kuyruğunu bitir veya kaldır.","Finish or remove the existing sample queue first."));return;}
-            QueueSamples();win.Close();
-        },true);
-        win.ShowDialog();
-    }
+#if PREVIEW_SMOKE
     void QueueSamples(){
             var folder=Path.Combine(App.Root,"Samples");
             foreach(var name in new[]{"Atlas.txt","Veri.csv","Wave.txt"}){
@@ -135,6 +129,7 @@ public partial class MainWindow{
             }
             ShowDownloads();filter=category=0;typeFilter=null;scheduledOnly=false;Search.Clear();Save();Pump();
     }
+#endif
     void Plans(object sender,RoutedEventArgs args){
         var win=Sheet(T("Kuyruk ve planlama","Queue & schedule"),"\uE823",out var b);
         var card=CardPanel(b);

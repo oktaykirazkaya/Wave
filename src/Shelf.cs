@@ -57,9 +57,8 @@ public partial class MainWindow{
             bool empty=!examples && data.Jobs.Count==0;
             Label(card,empty?L("İlk indirmeni başlat"):L("Dosya bulunamadı"),18,"Text");
             if(empty){
-                Label(card,T("Bağlantı bırak, Ctrl + V ile yapıştır veya bir deneme kuyruğu başlat.","Drop a link, paste with Ctrl + V or start a sample queue."));
+                Label(card,T("Bağlantı bırak, Ctrl + V ile yapıştır veya Yeni indirme’yi seç.","Drop a link, paste with Ctrl + V or select New download."));
                 Btn(card,L("Bağlantı ekle"),()=>ShowAdd(""),true);
-                Btn(card,T("Deneme kuyruğunu aç","Try sample queue"),Samples);
             }else Btn(card,T("Filtreleri temizle","Clear filters"),()=>OpenShelf(false,examples),true);
             return;
         }

@@ -29,7 +29,7 @@ public partial class MainWindow{
             UpdateLabels();liveDetail?.Invoke();
             if((now-lastShelf).TotalMinutes>=1)Refresh();
         }
-        if(data.Retro||dialog||!IsActive||OwnedWindows.Count>0||closing||examples)return;
+        if(Tour.IsVisible||data.Retro||dialog||!IsActive||OwnedWindows.Count>0||closing||examples)return;
         if(now.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))return;
         var saturday=now.Date.AddDays(now.DayOfWeek==DayOfWeek.Sunday?-1:0);
         if(data.LastReview>=saturday||!data.Jobs.Any(j=>Archived(j,now)&&!j.Reviewed))return;

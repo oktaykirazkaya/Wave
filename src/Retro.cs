@@ -60,7 +60,7 @@ public partial class MainWindow {
             var box=new StackPanel();
             box.Children.Add(new TextBlock{Text=icon,FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=23,Foreground=Paint("Link"),HorizontalAlignment=HorizontalAlignment.Center});
             box.Children.Add(new TextBlock{Text=text,FontWeight=FontWeights.Normal,FontSize=12,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,5,0,0)});
-            var button=Btn(RetroTools,"",onClick);button.Content=box;button.MinWidth=68;button.Background=Brushes.Transparent;
+            var button=Btn(RetroTools,"",onClick);button.Tag=icon;button.Content=box;button.MinWidth=68;button.Background=Brushes.Transparent;
             button.Padding=new Thickness(8,5,8,5);button.Margin=new Thickness(1);
         }
         Tool("\uE710",T("URL ekle","Add URL"),()=>ShowAdd(""));
@@ -84,7 +84,6 @@ public partial class MainWindow {
         Tool("\uE946",T("Ayrıntılar","Details"),()=>RetroAction(Detail));
         Tool("\uE713",T("Ayarlar","Settings"),()=>Settings(this,new()));
         Tool("\uE9D2",T("İstatistik","Stats"),Stats);
-        Tool("\uE7C1",T("Örnek","Sample"),Samples);
         Table.Columns.Clear();
         void Column(string label,string key,int width,string? sort=null){
             Table.Columns.Add(new DataGridTextColumn{Header=label,Binding=new Binding(key){Mode=BindingMode.OneWay},Width=width==0?new DataGridLength(1,DataGridLengthUnitType.Star):new DataGridLength(width),MinWidth=width==0?200:65,SortMemberPath=sort??key});

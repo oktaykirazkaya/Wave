@@ -10,6 +10,8 @@ Bağlantıları topluca ekle, indirme hızını sınırla ve dosyalarını türl
 
 Modern görünümde her dosya rafta bir kitap olarak görünür. Boyutu bilinen indirmelerde su seviyesi ilerlemeyi gösterir. Kitaba tıklayarak kaynağına, konumuna ve indirme işlemlerine ulaşabilirsin. Yedi gün sonra sabitlenmemiş kitaplar Depo filtresinde de görünür. Dosyaların diskteki konumu değişmez.
 
+**Ayarlar → Wave rehberini aç** ile düğmeleri yerinde tanıyabilirsin. İleri ve Geri ile gez, Esc ile çık. İşaretli bir düğmeye tıklarsan tur biter ve seçtiğin işlem açılır.
+
 ## İlk indirme
 
 1. [Son sürümden](https://github.com/oktayoss/Wave/releases/latest) **Wave-Setup-…exe** dosyasını indirip çalıştır. .NET ve medya araçları kurulum paketine dahildir.

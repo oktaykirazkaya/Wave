@@ -16,20 +16,20 @@
     <Button Click="Choose" Background="Transparent" Padding="12,11" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="FolderIcon" Width="29"/><TextBlock Text="{DynamicResource İndirme_klasörü}"/></StackPanel></Button>
     <TextBlock x:Name="LocationLabel" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" Margin="41,-7,4,6"/>
     <TextBlock x:Name="FreeSpace" Margin="12,5,4,7" FontSize="12" Foreground="{DynamicResource Muted}"/>
-    <Button Click="Connect" Background="Transparent" Padding="12,9" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="BrowserIcon" Width="29"/><TextBlock Text="{DynamicResource Tarayıcıyı_bağla}"/></StackPanel></Button>
-    <Button Click="Settings" Background="Transparent" Padding="12,11" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="SettingsIcon" Width="29"/><TextBlock Text="{DynamicResource Settings}"/></StackPanel></Button>
+    <Button x:Name="ConnectTarget" Click="Connect" Background="Transparent" Padding="12,9" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="BrowserIcon" Width="29"/><TextBlock Text="{DynamicResource Tarayıcıyı_bağla}"/></StackPanel></Button>
+    <Button x:Name="SettingsTarget" Click="Settings" Background="Transparent" Padding="12,11" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="SettingsIcon" Width="29"/><TextBlock Text="{DynamicResource Settings}"/></StackPanel></Button>
    </StackPanel>
-   <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Nav"/></ScrollViewer>
+   <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Nav"/></ScrollViewer>
   </DockPanel>
  </Border>
  <Grid x:Name="DownloadPage" Grid.Column="1" Margin="26,18,26,14">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel>
-   <Button DockPanel.Dock="Right" Background="{DynamicResource Accent}" Foreground="White" Content="{DynamicResource ＋___Yeni_indirme}" Click="Add" Padding="17,10"/>
+   <Button DockPanel.Dock="Right" Background="{DynamicResource Accent}" Foreground="White" Content="{DynamicResource ＋___Yeni_indirme}" x:Name="AddTarget" Click="Add" Padding="17,10"/>
    <Button x:Name="PlanButton" Click="Plans" DockPanel.Dock="Right" Background="{DynamicResource Soft}" Foreground="{DynamicResource Link}" Padding="14,10" Margin="0,0,10,0"/>
    <TextBlock x:Name="Heading" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center"/>
   </DockPanel>
-  <Border Grid.Row="1" Background="{DynamicResource Hero}" CornerRadius="11" Margin="0,13,0,0" Padding="16,8">
+  <Border x:Name="SpeedTarget" Grid.Row="1" Background="{DynamicResource Hero}" CornerRadius="11" Margin="0,13,0,0" Padding="16,8">
    <Grid Height="55">
     <Grid.ColumnDefinitions><ColumnDefinition Width="206"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Grid><Path Width="34" Height="23" HorizontalAlignment="Left" Stretch="Uniform" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,7 C9,-5 16,19 32,4 M1,14 C9,2 16,26 32,11 M1,21 C9,9 16,33 32,18"><Path.Stroke><LinearGradientBrush><GradientStop Color="#3FF2D0"/><GradientStop Offset="1" Color="#759BFF"/></LinearGradientBrush></Path.Stroke></Path><StackPanel Margin="46,0,0,0" VerticalAlignment="Center" ToolTip="{DynamicResource Toplam_indirme_hızı}">
@@ -117,5 +117,6 @@
   </Grid>
  </DockPanel>
 </DockPanel>
+<Canvas x:Name="Tour" Visibility="Collapsed" Background="Transparent" KeyboardNavigation.TabNavigation="Cycle" ClipToBounds="True"/>
 </Grid></Window>
 

@@ -39,7 +39,6 @@ public partial class MainWindow{
         if(j.Priority>0&&!j.Complete)Line(T("Yüksek öncelik","High priority"),12);
         if(j.Rate>0&&!j.Complete)Line(T("Hız sınırı  ","Speed limit  ")+Bytes(j.Rate*1024d)+T("/sn","/s"),12);
         if(examples){
-            Option(T("Deneme kuyruğunu aç","Sample queue"),Samples,true);
             Option(T("Dosyalarıma dön","My downloads"),()=>OpenShelf(storage));
         }else{
             if(j.Complete){

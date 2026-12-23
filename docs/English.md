@@ -6,6 +6,8 @@ Run the **Wave-Setup-…exe** installer and select English. The installer includ
 
 In Modern view, each download appears as a book. When the total size is known, the water level shows progress. Select a book to see its source, location and controls. After seven days, unpinned books also appear in Archive. Files stay in their original folders. Use **Queue & schedule** to set concurrency and plan overnight transfers.
 
+Use **Settings → Open Wave guide** to explore the controls. Choose Next or Back, press Esc to exit, or click a highlighted button to end the tour and open that control.
+
 ![Wave showing sample books and the speed history](wave-en.png)
 
 ## Browser integration

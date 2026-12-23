@@ -1,5 +1,6 @@
 ﻿#if PREVIEW_SMOKE
 using System.Windows;
+using System.Windows.Controls;
 using System.IO;
 using System.Windows.Media.Imaging;
 namespace Akis;
@@ -67,9 +68,28 @@ public partial class MainWindow{
             Dispatcher.InvokeAsync(()=>{foreach(Window w in OwnedWindows.Cast<Window>().ToArray())w.Close();},System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             open();
         }
+        async Task TestTour(){
+            Width=900;Height=665;
+            Guide();
+            for(int i=0;i<steps.Count;i++){
+                guideIndex=i;DrawGuide();await Task.Delay(100);UpdateLayout();
+                if(!Tour.IsVisible||Canvas.GetTop(note)+note.ActualHeight>Tour.ActualHeight||Canvas.GetLeft(note)+note.ActualWidth>Tour.ActualWidth||outline.Width<10)throw new Exception("Tour placement "+i);
+                if(steps[i].Browser){
+                    var panel=(StackPanel)note.Child;
+                    var tabs=panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().First();
+                    for(int n=0;n<3;n++){
+                        ((Button)tabs.Children[n]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        if(!panel.Children.OfType<TextBlock>().Any(x=>x.Text.StartsWith(new[]{"about:debugging","chrome://","edge://"}[n])))throw new Exception("Browser");
+                    }
+                }
+                if(!data.Retro)Snapshot("tour"+i);
+            }
+            EndGuide();
+        }
+        await TestTour();
         Inspect(Stats);Inspect(()=>Detail(high));Inspect(()=>Plans(this,new()));Inspect(()=>ShowAdd("https://example.org/test.zip"));
-        data.English=true;data.Retro=true;Apply();Refresh();Inspect(()=>Settings(this,new()));
-        File.WriteAllText("out/qa-result.txt","PASS shelf, archive, pinning, part counters, priority, parallel limit, scheduled start, rate, pause/resume, 10 MiB byte comparison, dialogs, EN retro.");
+        data.English=true;data.Retro=true;Apply();Refresh();await TestTour();Inspect(()=>Settings(this,new()));
+        File.WriteAllText("out/qa-result.txt","PASS tour, browsers, shelf, archive, pinning, part counters, priority, parallel limit, scheduled start, rate, pause/resume, 10 MiB byte comparison, dialogs, EN retro.");
     }
 }
 #endif

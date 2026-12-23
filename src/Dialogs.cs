@@ -195,7 +195,7 @@ public partial class MainWindow
         var notify=Toggle(releases,T("İndirme bildirimleri","Download notifications"),data.Notify);
         var actions=new DockPanel{Margin=new Thickness(0,6,0,0)};
         b.Children.Add(actions);
-        var guide=Btn(actions,T("Wave rehberini aç","Open Wave guide"),Guide);
+        var guide=Btn(actions,T("Wave rehberini aç","Open Wave guide"),()=>{w.Close();Dispatcher.InvokeAsync(Guide);});
         DockPanel.SetDock(guide,Dock.Left);
         AddSupportButton(actions);
         var error=Label(b,"",13,"Error");error.Visibility=Visibility.Collapsed;
@@ -216,21 +216,9 @@ public partial class MainWindow
     void Connect(object s,RoutedEventArgs e){
         var win=Sheet(L("Tarayıcıyı bağla"),"\uE774",out var b);
         Label(b,T("Wave’e bağlantı göndermek için tarayıcını seç.","Choose your browser to send links to Wave."));
-        foreach(var firefox in new[]{true,false}){
-            var c=CardPanel(b);
-            Label(c,firefox?"Firefox":"Chrome  /  Edge",16,"Text");
-            var path=firefox?"about:debugging#/runtime/this-firefox":"chrome://extensions   ·   edge://extensions";
-            Label(c,path);
-            Label(c,firefox?T("Geçici eklenti yükle’yi seç ve manifest.json dosyasını aç. Otomatik yakalama varsayılan olarak açıktır.","Load Temporary Add-on and select manifest.json. Automatic capture is on by default."):
-                T("Geliştirici modunu aç ve Paketlenmemiş öğe yükle ile extension klasörünü seç.","Enable developer mode and select the extension folder with Load unpacked."));
-            Btn(c,T("Eklenti klasörünü aç","Open extension folder"),()=>Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,firefox?"firefox":"extension")){UseShellExecute=true}));
-        }
+        BrowserSteps(b);
         if(App.Isolated){Label(b,T("Tarayıcı bağlantısı kurulu sürümde kalır.","The installed version keeps browser integration."));win.ShowDialog();return;}
-        var state=Label(b,"");
-        Btn(b,T("Bağlantıyı etkinleştir","Enable integration"),()=>{
-            Bridge.Register();
-            state.Text=T("✓  Wave bağlantısı etkin.","✓  Wave integration enabled.");state.Foreground=Paint("Link");
-        },true);
+        EnableBrowser(b);
         win.ShowDialog();
     }
     void Add(object s,RoutedEventArgs e)=>ShowAdd("");
