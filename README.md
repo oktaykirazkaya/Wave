@@ -18,7 +18,7 @@ Modern görünümde her dosya rafta bir kitap olarak görünür. Boyutu bilinen 
 2. **Yeni indirme** penceresine her satıra bir HTTP veya HTTPS bağlantısı yapıştır.
 3. Dosya adını ve hedef klasörü kontrol edip **İndirmeyi başlat** düğmesine bas.
 
-**Ayarlar** bölümünden Modern veya Retro görünümü, açık veya koyu temayı ve dört renk paletinden birini seçebilirsin. Pencereyi kapatınca Wave sistem tepsisinde çalışmayı sürdürür. Tamamen kapatmak için tepsi menüsünde **Çıkış** seçeneğini kullan.
+**Ayarlar** bölümünden Modern veya Retro görünümü, açık veya koyu temayı ve dört renk paletinden birini seçebilirsin. Pencereyi ilk kapattığında Wave, sistem tepsisinde çalışmayı sürdürmek mi yoksa tamamen çıkmak mı istediğini sorar ve seçimini hatırlar. Bunu **Ayarlar → Pencere kapatılınca** bölümünden değiştirebilirsin. Tepsi menüsündeki **Çıkış** seçeneği Wave’i her zaman tamamen kapatır.
 
 ## Tarayıcıdan gönder
 
