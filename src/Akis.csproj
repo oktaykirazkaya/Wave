@@ -4,7 +4,7 @@
     <AssemblyName>Wave</AssemblyName>
     <RootNamespace>Akis</RootNamespace>
     <Product>Wave Download Manager</Product>
-    <Version>0.6.2</Version>
+    <Version>0.6.3</Version>
     <ApplicationIcon>Wave.ico</ApplicationIcon>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
