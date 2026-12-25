@@ -1,4 +1,4 @@
-**[Wave 0.6.2 indir · Download for Windows x64](https://github.com/oktayoss/Wave/releases/download/v0.6.2/Wave-Setup-0.6.2.exe)**
+**[Wave 0.6.2 indir · Download for Windows x64](https://github.com/oktaykirazkaya/Wave/releases/download/v0.6.2/Wave-Setup-0.6.2.exe)**
 
 ## Yenilenen indirme rafı
 
@@ -8,7 +8,7 @@
 
 Güncellemek için **Ayarlar → Güncellemeleri kontrol et** seçeneğini kullan.
 
-![Wave 0.6.2](https://raw.githubusercontent.com/oktayoss/Wave/v0.6.2/docs/wave.png)
+![Wave 0.6.2](https://raw.githubusercontent.com/oktaykirazkaya/Wave/v0.6.2/docs/wave.png)
 
 ## Refreshed download shelf
 
@@ -18,4 +18,4 @@ Güncellemek için **Ayarlar → Güncellemeleri kontrol et** seçeneğini kulla
 
 To update, choose **Settings → Check for updates**.
 
-Wave verifies updates with a detached RSA-PSS signature. The installer has no Windows Authenticode signature. [Verification instructions](https://github.com/oktayoss/Wave/blob/v0.6.2/docs/Build.md#release-verification)
+Wave verifies updates with a detached RSA-PSS signature. The installer has no Windows Authenticode signature. [Verification instructions](https://github.com/oktaykirazkaya/Wave/blob/v0.6.2/docs/Build.md#release-verification)

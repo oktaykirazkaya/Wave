@@ -1,6 +1,6 @@
 ﻿# Wave Download Manager
 
-**[Wave website](https://wavedm.tr/)** · [Download for Windows x64](https://github.com/oktayoss/Wave/releases/latest) · [Türkçe](../README.md) · [Report an issue](https://github.com/oktayoss/Wave/issues)
+**[Wave website](https://wavedm.tr/)** · [Download for Windows x64](https://github.com/oktaykirazkaya/Wave/releases/latest) · [Türkçe](../README.md) · [Report an issue](https://github.com/oktaykirazkaya/Wave/issues)
 
 Run the **Wave-Setup-…exe** installer and select English. The installer includes .NET and the media tools. Choose **New download**, paste one HTTP or HTTPS link per line and select a destination. Wave runs one to six downloads at once and supports four parallel ranges when the server allows safe resumption.
 

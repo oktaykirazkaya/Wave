@@ -1,4 +1,4 @@
-**[Wave 0.6.1 indir · Download for Windows x64](https://github.com/oktayoss/Wave/releases/download/v0.6.1/Wave-Setup-0.6.1.exe)**
+**[Wave 0.6.1 indir · Download for Windows x64](https://github.com/oktaykirazkaya/Wave/releases/download/v0.6.1/Wave-Setup-0.6.1.exe)**
 
 ## Yeni Wave rehberi
 
@@ -16,4 +16,4 @@ Güncelleme için **Ayarlar → Güncellemeleri kontrol et**, turu başlatmak i�
 
 Use **Settings → Check for updates**, then **Settings → Open Wave guide**.
 
-Wave verifies updates with a detached RSA-PSS signature. The installer has no Windows Authenticode signature. [Verification instructions](https://github.com/oktayoss/Wave/blob/v0.6.1/docs/Build.md#release-verification)
+Wave verifies updates with a detached RSA-PSS signature. The installer has no Windows Authenticode signature. [Verification instructions](https://github.com/oktaykirazkaya/Wave/blob/v0.6.1/docs/Build.md#release-verification)

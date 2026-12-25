@@ -1,8 +1,8 @@
 ﻿<p align="center"><img src="src/Wave.png" width="88" alt="Wave"></p>
 <h1 align="center">Wave Download Manager</h1>
 <p align="center">Windows için indirme yöneticisi · Türkçe ve İngilizce · x64</p>
-<p align="center"><a href="https://github.com/oktayoss/Wave/releases/latest"><img alt="Windows için indir" src="https://img.shields.io/badge/Windows_x64-Wave'i_indir-205BC6?style=for-the-badge"></a></p>
-<p align="center"><a href="https://wavedm.tr/"><strong>Wave web sitesi</strong></a> · <a href="https://github.com/oktayoss/Wave/releases">Sürümler</a> · <a href="docs/English.md">English</a> · <a href="https://github.com/oktayoss/Wave/issues">Sorun bildir</a> · <a href="https://buymeacoffee.com/oktayoss">Destek ol</a></p>
+<p align="center"><a href="https://github.com/oktaykirazkaya/Wave/releases/latest"><img alt="Windows için indir" src="https://img.shields.io/badge/Windows_x64-Wave'i_indir-205BC6?style=for-the-badge"></a></p>
+<p align="center"><a href="https://wavedm.tr/"><strong>Wave web sitesi</strong></a> · <a href="https://github.com/oktaykirazkaya/Wave/releases">Sürümler</a> · <a href="docs/English.md">English</a> · <a href="https://github.com/oktaykirazkaya/Wave/issues">Sorun bildir</a> · <a href="https://buymeacoffee.com/oktayoss">Destek ol</a></p>
 
 Bağlantıları topluca ekle, indirme hızını sınırla ve dosyalarını türlerine göre klasörlere ayır. Kuyruk ve planlama ekranından aynı anda indirilecek dosya sayısını 1 ile 6 arasında ayarlayabilir, indirmeleri geceye bırakabilirsin. Sunucu destekliyorsa büyük dosyaları dört parçaya böler ve kesilen indirmeleri kaldığı yerden sürdürür.
 
@@ -14,7 +14,7 @@ Modern görünümde her dosya rafta bir kitap olarak görünür. Boyutu bilinen 
 
 ## İlk indirme
 
-1. [Son sürümden](https://github.com/oktayoss/Wave/releases/latest) **Wave-Setup-…exe** dosyasını indirip çalıştır. .NET ve medya araçları kurulum paketine dahildir.
+1. [Son sürümden](https://github.com/oktaykirazkaya/Wave/releases/latest) **Wave-Setup-…exe** dosyasını indirip çalıştır. .NET ve medya araçları kurulum paketine dahildir.
 2. **Yeni indirme** penceresine her satıra bir HTTP veya HTTPS bağlantısı yapıştır.
 3. Dosya adını ve hedef klasörü kontrol edip **İndirmeyi başlat** düğmesine bas.
 

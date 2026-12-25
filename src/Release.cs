@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace Akis;
 static class Release {
     // Never accept a key from the release feed.
-    public static readonly string Repo="oktayoss/Wave";
+    public static readonly string Repo="oktaykirazkaya/Wave";
     public static readonly string PublicKey="""
 -----BEGIN PUBLIC KEY-----
 MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2A6GWJdgQm0ZxRQf69/C
