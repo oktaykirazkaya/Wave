@@ -7,12 +7,16 @@ namespace Akis;
 public partial class MainWindow{
     void Selection(Job j,DateTime now){
         var color=(Color)ColorConverter.ConvertFromString(tones[Category(j) switch{5=>0,2=>1,1 or 4=>2,3=>3,6=>4,_=>5}]);
-        ShelfDetail.Background=new LinearGradientBrush(color,Color.FromRgb((byte)(color.R*.68),(byte)(color.G*.68),(byte)(color.B*.78)),90);
-        var panel=new DockPanel{Margin=new Thickness(18,20,16,16)};
-        ShelfDetail.Child=new Border{BorderBrush=new SolidColorBrush(Color.FromArgb(64,0,0,0)),BorderThickness=new Thickness(9,0,0,0),Child=panel};
-        var actions=new StackPanel();DockPanel.SetDock(actions,Dock.Bottom);panel.Children.Add(actions);
+        ShelfDetail.Background=new LinearGradientBrush(color,Shade(color,.52),90);
+        var panel=new DockPanel{Margin=new Thickness(10)};
+        ShelfDetail.Child=new Border{BorderBrush=Ink("#51000000"),BorderThickness=new Thickness(9,0,0,0),
+            Child=new Border{Margin=new Thickness(6,8,8,8),CornerRadius=new CornerRadius(2,8,8,2),
+                BorderBrush=Ink("#75F7E3B2"),BorderThickness=new Thickness(1),Child=panel}};
         var content=new StackPanel();
-        panel.Children.Add(new ScrollViewer{Content=content,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
+        var actions=new StackPanel{Margin=new Thickness(0,9,0,0)};
+        var page=new DockPanel();
+        DockPanel.SetDock(actions,Dock.Bottom);page.Children.Add(actions);page.Children.Add(content);
+        panel.Children.Add(new ScrollViewer{Content=page,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
         TextBlock Line(string text,int size=14,bool muted=false){
             var l=Label(content,text,size);
             l.Foreground=Brushes.White;l.Opacity=muted?.82:1;l.Margin=new Thickness(0,muted?13:2,0,2);
@@ -23,16 +27,25 @@ public partial class MainWindow{
             b.Background=primary?Brushes.White:Brushes.Transparent;b.BorderThickness=new Thickness(1);
             b.BorderBrush=new SolidColorBrush(Color.FromArgb(125,255,255,255));b.Padding=new Thickness(6,6,6,6);b.Margin=new Thickness(0,4,0,0);
         }
-        Line(T("Arka kapak","Back cover"),12,true);
-        Line(Path.GetFileNameWithoutExtension(j.DisplayName),21);
-        Line(Path.GetExtension(j.DisplayName).TrimStart('.').ToUpperInvariant()+"   ·   "+(j.Total>0?Bytes(j.Total):"—"),13);
-        content.Children.Add(new Border{Height=1,Margin=new Thickness(0,15,0,0),Background=new SolidColorBrush(Color.FromArgb(80,255,255,255))});
-        Line(T("Nereden indi","Source"),12,true);Line(SourceName(j));
-        Line(T("Ne zaman","When"),12,true);
-        Line(j.Complete?j.FinishedAt?.ToString("dd MMM yyyy, HH:mm")??"—":L(j.State));
-        Line(T("Nerede duruyor","Location"),12,true);Line(examples?@"D:\Downloads\"+(j.Group??DownloadFolders.Classify(j.Name)):j.Folder,13);
-        Line(j.Complete?T("Rafta kalan","Time on shelf"):T("İlerleme","Progress"),12,true);
-        var progress=Line(Archived(j,now)?T("Depoda","Archived"):j.Pinned?T("Sabitlendi","Pinned"):j.FinishedAt is DateTime d?Math.Ceiling((d.AddDays(7)-now).TotalDays)+T(" gün"," days"):"");
+        Line(Path.GetExtension(j.DisplayName).TrimStart('.').ToUpperInvariant()+"   ·   "+(j.Total>0?Bytes(j.Total):"—"),12).TextAlignment=TextAlignment.Center;
+        var title=Line(Path.GetFileNameWithoutExtension(j.DisplayName),21);
+        title.TextAlignment=TextAlignment.Center;title.FontFamily=new FontFamily("Georgia, Segoe UI");
+        title.Foreground=Ink("#FFF1CE");
+        content.Children.Add(new Image{Source=CoverLandscape(color),Height=examples?126:98,Stretch=Stretch.Fill,Margin=new Thickness(0,6,0,8)});
+        var status=new DockPanel();
+        content.Children.Add(status);
+        var progress=new TextBlock{Foreground=Brushes.White,FontWeight=FontWeights.SemiBold,FontSize=15,
+            Text=Archived(j,now)?T("Depoda","Archived"):j.Pinned?T("Sabitlendi","Pinned"):j.FinishedAt is DateTime d?Math.Ceiling((d.AddDays(7)-now).TotalDays)+T(" gün"," days"):""};
+        DockPanel.SetDock(progress,Dock.Right);status.Children.Add(progress);
+        status.Children.Add(new TextBlock{Foreground=Brushes.White,TextWrapping=TextWrapping.Wrap,
+            Text=j.Complete?T("Rafta kalan","Time on shelf"):L(j.State)});
+        var fill=new ScaleTransform(0,1);
+        var track=new Border{Height=5,CornerRadius=new CornerRadius(2),Background=Ink("#55000000"),Margin=new Thickness(0,7,0,2),
+            Child=new Border{Background=Ink("#8FEFFF"),CornerRadius=new CornerRadius(2),RenderTransform=fill}};
+        if(!j.Complete)content.Children.Add(track);
+        else Line(j.FinishedAt?.ToString("dd MMM yyyy, HH:mm")??"—",12);
+        Line(T("Kaynak","Source"),12,true);Line(SourceName(j));
+        Line(T("Konum","Location"),12,true);Line(examples?@"D:\Downloads\"+(j.Group??DownloadFolders.Classify(j.Name)):j.Folder,13);
         var updateParts=SegmentView(j,content);
         if(j.Error!=null)Line(LocalError(j.Error),12);
         if(j.Scheduled!=null)Line(j.Scheduled.Value.ToString("dd MMM HH:mm"),13);
@@ -69,6 +82,8 @@ public partial class MainWindow{
         }
         liveDetail=()=>{
             updateParts();double f=DisplayFraction(j);
+            fill.ScaleX=Math.Clamp(f,0,1);
+            track.Visibility=f<0?Visibility.Collapsed:Visibility.Visible;
             long n=examples?(long)(f*j.Total):j.Received;
             if(!j.Complete)progress.Text=f<0?"—":examples?(data.English?$"{f*100:0}%":$"%{f*100:0}"):j.ProgressText;
             ShelfRate.Text=j.Complete?L("Tamamlandı"):examples?T("Örnek indirme","Sample download"):Bytes(j.Speed)+T("/sn","/s")+(j.Speed>0&&j.Total>n?"   ·   "+TimeSpan.FromSeconds(Math.Min(31536000,(j.Total-n)/j.Speed)).ToString("c").Split('.')[0]+T(" kaldı"," left"):"");

@@ -104,8 +104,16 @@ public partial class MainWindow : Window
         Peak.Text=T("Tepe  ","Peak  ")+Bytes(max)+T("/sn","/s");
         double peak=Math.Max(1,max);
         var line=new PointCollection{new Point(0,height),new Point(width*(1-(now-history.Peek().time)/60000d),height)};
-        foreach(var sample in history)
-            line.Add(new Point(width*(1-(now-sample.time)/60000d),height*(1-sample.speed/peak)));
+        // Ease between measurements without overshooting the measured peak.
+        foreach(var sample in history){
+            var previous=line[^1];
+            var next=new Point(width*(1-(now-sample.time)/60000d),height*(1-sample.speed/peak));
+            for(int step=1;step<6;step++){
+                double t=step/6d;
+                line.Add(new Point(previous.X+(next.X-previous.X)*t,previous.Y+(next.Y-previous.Y)*t*t*(3-2*t)));
+            }
+            line.Add(next);
+        }
         Curve.Opacity=history.Any(p=>p.speed>0)?1:0;
         Curve.Points=line;
         Area.Points=new PointCollection(line){new Point(width,height)};
@@ -190,6 +198,7 @@ public partial class MainWindow : Window
         Hint.Visibility=Search.Text.Length==0?Visibility.Visible:Visibility.Hidden;
         Heading.Text=L(filters[filter]);
         Nav.Children.Clear();
+        if(!data.Retro)NavHeading(T("İndirmeler","Downloads"));
         for(int i=0;i<filters.Length;i++) {
             int n=i;
             var panel=new DockPanel();
@@ -198,10 +207,10 @@ public partial class MainWindow : Window
             panel.Children.Add(count);
             panel.Children.Add(Symbol(icons[i]));
             panel.Children.Add(new TextBlock{Text=L(filters[i])});
-            var b=new Button{Content=panel,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new Thickness(11,7,11,7),FontWeight=i==filter?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(0,1,0,1)};
+            var b=new Button{Content=panel,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new Thickness(11,4,11,4),FontWeight=i==filter?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(0,1,0,1)};
             b.Background=i==filter?Paint("Choice"):Brushes.Transparent; b.Foreground=Paint(i==filter?"Link":"RailText");
             b.Click+=(_,_)=>{storage=false;chosen=null;ShelfScroll.ScrollToTop();filter=n;typeFilter=null;scheduledOnly=false;Refresh();};
-            Nav.Children.Add(b);if(i==focusIndex)b.Focus();
+            Nav.Children.Add(b);if(Nav.Children.Count-1==focusIndex)b.Focus();
         }
         PreviewNav();
         if(Tour.Visibility==Visibility.Visible)Dispatcher.InvokeAsync(PositionGuide);

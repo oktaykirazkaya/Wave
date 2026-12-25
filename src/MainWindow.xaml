@@ -43,7 +43,7 @@
       <Border BorderThickness="0,1" BorderBrush="#36FFFFFF"/>
       <Border Height="1" Background="#36FFFFFF"/>
       <Polygon x:Name="Area" Opacity=".42"><Polygon.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="{Binding Stroke.Color,ElementName=Curve}" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Polygon.Fill></Polygon>
-      <Polyline x:Name="Curve" Stroke="{DynamicResource Signal}" StrokeThickness="2" StrokeLineJoin="Round"/>
+      <Polyline x:Name="Curve" Stroke="#69DFF4" StrokeThickness="2" StrokeLineJoin="Round"/>
      </Grid>
     </Grid>
    </Grid>

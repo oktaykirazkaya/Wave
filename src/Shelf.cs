@@ -41,7 +41,7 @@ public partial class MainWindow{
         Search.Clear();ShelfScroll.ScrollToTop();Refresh();
     }
     void FitShelves(object sender,SizeChangedEventArgs? e){
-        double zoom=Shelves.Children.Count>=9?Math.Clamp((ShelfScroll.ActualHeight-4)/600,.81,1):1;
+        double zoom=Shelves.Children.Count>=9?Math.Clamp((ShelfScroll.ActualHeight-4)/624,.78,1):1;
         Shelves.LayoutTransform=new ScaleTransform(zoom,zoom);
     }
     void DrawBooks(List<Job> visible){
@@ -95,7 +95,12 @@ public partial class MainWindow{
                 };
                 rail.Children.Add(button);
             }
-            Shelves.Children.Add(new Border{Height=7,CornerRadius=new CornerRadius(3),Background=Paint("Line"),BorderBrush=Paint("Muted"),BorderThickness=new Thickness(0,1,0,0),Margin=new Thickness(0,0,0,2)});
+            var edge=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(0,1)};
+            edge.GradientStops.Add(new GradientStop(data.Dark?Colors.LightSlateGray:Colors.White,0));
+            edge.GradientStops.Add(new GradientStop(data.Dark?Color.FromRgb(65,85,111):Color.FromRgb(193,205,221),.32));
+            edge.GradientStops.Add(new GradientStop(data.Dark?Color.FromRgb(24,35,52):Color.FromRgb(139,157,180),1));
+            Shelves.Children.Add(new Border{Height=10,CornerRadius=new CornerRadius(3),Background=edge,Margin=new Thickness(0,0,0,5),
+                Effect=new System.Windows.Media.Effects.DropShadowEffect{Direction=270,ShadowDepth=3,BlurRadius=7,Opacity=.35}});
         }
         FitShelves(ShelfScroll,null);UpdateLabels();Select(selected);
     }

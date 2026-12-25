@@ -83,6 +83,10 @@ public partial class MainWindow{
     bool MatchesPreview(Job j)=>(data.Retro||((!scheduledOnly||j.Scheduled!=null)&&(typeFilter==null||Category(j)==(int)typeFilter))) &&
         (j.DisplayName.Contains(Search.Text,StringComparison.OrdinalIgnoreCase)||
          Uri.TryCreate(j.Url,UriKind.Absolute,out var u)&&u.Host.Contains(Search.Text,StringComparison.OrdinalIgnoreCase));
+    void NavHeading(string text){
+        Nav.Children.Add(new TextBlock{Text=text,Foreground=Paint("RailText"),Opacity=.76,FontSize=12,
+            FontWeight=FontWeights.SemiBold,Margin=new Thickness(11,Nav.Children.Count==0?0:6,0,2)});
+    }
     void PreviewNav(){
         PlanButton.Content=T("Kuyruk ve planlama","Queue & schedule");
         try{
@@ -90,13 +94,13 @@ public partial class MainWindow{
             FreeSpace.Text=Bytes(disk.AvailableFreeSpace)+T(" boş alan"," free");
         }catch{FreeSpace.Text="";}
         if(data.Retro){typeFilter=null;scheduledOnly=false;return;}
-        if(typeFilter!=null||scheduledOnly||storage)foreach(Button b in Nav.Children){b.Background=Brushes.Transparent;b.Foreground=Paint("RailText");}
+        if(typeFilter!=null||scheduledOnly||storage)foreach(var b in Nav.Children.OfType<Button>()){b.Background=Brushes.Transparent;b.Foreground=Paint("RailText");}
         void Entry(string title,string glyph,Action run,bool active=false){
             var btn=Btn(Nav,"",run);
             btn.Tag=glyph;
             btn.Background=active?Paint("Choice"):Brushes.Transparent;
             btn.Foreground=Paint(active?"Link":"RailText");
-            btn.Margin=new Thickness(0,1,0,1);btn.Padding=new Thickness(11,7,8,7);
+            btn.Margin=new Thickness(0,1,0,1);btn.Padding=new Thickness(11,4,8,4);
             var row=new StackPanel{Orientation=Orientation.Horizontal};
             row.Children.Add(Symbol(glyph));
             row.Children.Add(new TextBlock{Text=title,FontWeight=active?FontWeights.SemiBold:FontWeights.Normal});
@@ -105,18 +109,19 @@ public partial class MainWindow{
         }
         void Select(FileGroup? group){storage=false;chosen=null;ShelfScroll.ScrollToTop();filter=0;typeFilter=group;scheduledOnly=group==null;Refresh();}
         var jobs=examples?displayBooks:data.Jobs;
+        Entry(T("Planlananlar","Scheduled")+"   "+jobs.Count(j=>j.Scheduled!=null),"\uE823",()=>Select(null),scheduledOnly);
+        NavHeading(T("Kitaplık","Library"));
         Entry(T("Depo","Archive")+"   "+jobs.Count(j=>Archived(j,DateTime.Now)),"archive",()=>OpenShelf(true,examples),storage);
         if(!examples && jobs.Any(j=>Archived(j,DateTime.Now)&&!j.Reviewed))Entry(T("Toparla","Review"),"shelf",ReviewBooks);
         if(examples)Entry(T("Dosyalarıma dön","My downloads"),"shelf",()=>OpenShelf(false));
-        Entry(T("Planlananlar","Scheduled")+"   "+jobs.Count(j=>j.Scheduled!=null),"\uE823",()=>Select(null),scheduledOnly);
-        Nav.Children.Add(new Border{Height=1,Background=Paint("Line"),Margin=new Thickness(10,11,10,10)});
+        var names=new[]{"",T("Arşivler","Archives"),T("Belgeler","Documents"),T("Müzik","Music"),T("Programlar","Programs"),"Video",T("Resimler","Pictures"),T("Diğer","Other")};
+        foreach(var group in jobs.Select(x=>(FileGroup)Category(x)).Distinct().Order())
+            Entry(names[(int)group],"kind"+(int)group,()=>Select(group),typeFilter==group);
+        NavHeading(T("Araçlar","Tools"));
         Entry(T("İstatistikler","Statistics"),"\uE9D2",Stats);
         Entry(T("Liste içe aktar","Import list"),"\uE8B5",()=>{
             var dlg=new OpenFileDialog{Filter="TXT|*.txt"};if(dlg.ShowDialog(this)==true)Import(dlg.FileName);
         });
-        var names=new[]{"",T("Arşivler","Archives"),T("Belgeler","Documents"),T("Müzik","Music"),T("Programlar","Programs"),"Video",T("Resimler","Pictures"),T("Diğer","Other")};
-        foreach(var group in jobs.Select(x=>(FileGroup)Category(x)).Distinct().Order())
-            Entry(names[(int)group],"kind"+(int)group,()=>Select(group),typeFilter==group);
     }
 #if PREVIEW_SMOKE
     void QueueSamples(){

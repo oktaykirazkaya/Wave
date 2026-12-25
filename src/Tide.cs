@@ -60,8 +60,8 @@ sealed class Tide(Job job,bool demo=false):FrameworkElement{
             dc.DrawGeometry(Back,null,Surface(-phase*.72, -Math.Min(2,amp),true));
             dc.DrawGeometry(Water,null,Surface(phase,0,true));
             if(h-y>12){
-                for(int i=0;i<7;i++){
-                    double t=(phase*.047+i*.347)%1;
+                for(int i=0;i<12;i++){
+                    double t=(phase*(.031+i%3*.008)+i*.347)%1;
                     double x=(.12+.76*((i*.383)%1))*w+Math.Sin(phase*.54+i)*1.6;
                     double cy=h-3-(h-y-9)*t;
                     dc.DrawEllipse(null,Ring,new Point(x,cy),1+i%3*.45,1+i%3*.45);

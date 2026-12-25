@@ -1,8 +1,8 @@
 ﻿[Setup]
 AppId=Wave.DownloadManager
 AppName=Wave Download Manager
-AppVersion=0.6.1
-VersionInfoVersion=0.6.1.0
+AppVersion=0.6.2
+VersionInfoVersion=0.6.2.0
 DefaultDirName={localappdata}\Programs\Wave
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -10,7 +10,7 @@ WizardStyle=modern
 SetupIconFile=src\Wave.ico
 UninstallDisplayIcon={app}\Wave.exe
 OutputDir=out
-OutputBaseFilename=Wave-Setup-0.6.1
+OutputBaseFilename=Wave-Setup-0.6.2
 ShowLanguageDialog=yes
 Compression=zip/1
 SolidCompression=no
@@ -22,7 +22,7 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 [Files]
-Source: "out\Wave-0.6.1\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs; Excludes: "*.pdb"
+Source: "out\Wave-0.6.2\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs; Excludes: "*.pdb"
 [Icons]
 Name: "{userprograms}\Wave"; Filename: "{app}\Wave.exe"
 Name: "{userdesktop}\Wave"; Filename: "{app}\Wave.exe"; Tasks: desktopicon
