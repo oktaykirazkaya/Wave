@@ -8,6 +8,8 @@ In Modern view, each download appears as a book. When the total size is known, t
 
 Use **Settings → Open Wave guide** to explore the controls. Choose Next or Back, press Esc to exit, or click a highlighted button to end the tour and open that control.
 
+The first time you close the window, Wave asks whether to stay in the system tray or exit, then remembers your choice. Change it under **Settings → When closing the window**. **Exit** in the tray menu always quits Wave.
+
 ![Wave showing sample books and the speed history](wave-en.png)
 
 ## Browser integration

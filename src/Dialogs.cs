@@ -31,6 +31,27 @@ public partial class MainWindow
         closing=true;
         Close();
     }
+    bool askingClose;
+    void AskClose(){
+        if(closing||askingClose)return;
+        askingClose=true;
+        int choice=0;
+        try{
+            // The taskbar can close a minimized window, which would hide its dialog too.
+            Restore();
+            var w=Sheet(T("Wave kapatılsın mı?","Close Wave?"),"\uE7E8",out var b);
+            Label(CardPanel(b),T("Wave sistem tepsisinde çalışıp indirmelere devam edebilir. Tamamen kapatırsan etkin indirmeler duraklatılır.",
+                "Wave can stay in the system tray and keep downloading. If you exit, active downloads are paused."),15);
+            Btn(b,T("Sistem tepsisine küçült","Minimize to tray"),()=>{choice=1;w.Close();},true);
+            Btn(b,T("Wave’den çık","Exit Wave"),()=>{choice=2;w.Close();});
+            Label(b,T("Seçimin hatırlanır. Ayarlar’dan değiştirebilirsin.","Your choice is remembered. You can change it in Settings."),12);
+            w.ShowDialog();
+        }finally{askingClose=false;}
+        if(choice==0||closing)return;
+        data.CloseAction=choice;
+        try{Save();}catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){Notice(ex.Message);}
+        if(choice==1)Hide();else ExitWave();
+    }
     string T(string tr,string en)=>data.English?en:tr;
     static readonly Dictionary<string,string> English=new(){
         ["Tarayıcıyı bağla"]="Connect browser",["İndirme klasörü"]="Download folder",["KİTAPLIK"]="LIBRARY",
@@ -183,6 +204,8 @@ public partial class MainWindow
         var sort=Toggle(prefs,SortLabel,data.SortByType);
         Label(prefs,T("PDF → Documents    ·    Video → Video    ·    EXE → Programs","PDF → Documents    ·    Video → Video    ·    EXE → Programs"),12);
         var minimize=Toggle(prefs,T("Küçültünce sistem tepsisine gönder","Minimize to system tray"),data.Tray);
+        Label(prefs,T("Pencere kapatılınca","When closing the window"));
+        var closeAction=Choices(prefs,[T("Sor","Ask"),T("Tepsiye küçült","Go to tray"),T("Çık","Exit")],data.CloseAction is 1 or 2?data.CloseAction:0,3);
         Label(prefs,T("Hız sınırı (KB/sn)  ·  0 sınırsız","Speed limit (KB/s)  ·  0 unlimited"));
         var limit=new TextBox{Text=data.Limit.ToString(),Background=Paint("Panel")};prefs.Children.Add(limit);
         var releases=CardPanel(right);
@@ -203,7 +226,7 @@ public partial class MainWindow
             if(!int.TryParse(limit.Text,out int rate)||rate<0){error.Visibility=Visibility.Visible;error.Text=T("Geçerli bir sayı gir.","Enter a valid number.");return;}
             data.Retro=layout()==1;data.English=lang()==1;data.Dark=dark.IsChecked==true;data.Pack=pack;
             data.SortByType=sort.IsChecked==true;
-            data.Limit=rate;data.Auto=auto.IsChecked==true;data.Notify=notify.IsChecked==true;data.Tray=minimize.IsChecked==true;
+            data.Limit=rate;data.Auto=auto.IsChecked==true;data.Notify=notify.IsChecked==true;data.Tray=minimize.IsChecked==true;data.CloseAction=closeAction();
             Save();saved=true;Apply();Refresh();w.Close();
         },true);
         DockPanel.SetDock(saveButton,Dock.Right);saveButton.Width=154;

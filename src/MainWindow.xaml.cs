@@ -27,6 +27,8 @@ public partial class MainWindow : Window
         public int Pack {get;set;}
         public int Limit {get;set;}
         public bool Tray {get;set;}=true;
+        // 0 asks on the next close, 1 keeps Wave in the tray, 2 exits.
+        public int CloseAction {get;set;}
         public List<Job> Jobs {get;set;} = [];
         public string Folder {get;set;} = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads");
     }
@@ -79,9 +81,11 @@ public partial class MainWindow : Window
         timer.Tick+=(_,_)=>Tick();
         timer.Start();
         Closing+=(_,e)=>{
-            if(!closing){
+            if(!closing && data.CloseAction!=2){
                 e.Cancel=true;
-                Hide();
+                if(data.CloseAction==1)Hide();
+                // A dialog cannot be opened reliably until this close has been cancelled.
+                else Dispatcher.InvokeAsync(AskClose);
                 return;
             }
             closing=true; tray.Visible=false;
