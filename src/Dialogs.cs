@@ -121,14 +121,14 @@ public partial class MainWindow
     }
     string SortLabel=>T("Dosya türüne göre alt klasörlere ayır","Group downloads in folders by file type");
     void AddSupportButton(DockPanel actions){
-        const string profile="https://buymeacoffee.com/oktayoss";
+        const string profile="https://buymeacoffee.com/oktaykirazkaya";
         var title=T("Bir kahve ısmarla","Buy me a coffee");
         var button=Btn(actions,title,()=>Process.Start(new ProcessStartInfo(profile){UseShellExecute=true}));
         DockPanel.SetDock(button,Dock.Left);
         button.Margin=new Thickness(10,5,0,3);
         button.Background=new SolidColorBrush(Color.FromRgb(255,221,0));
         button.Foreground=new SolidColorBrush(Color.FromRgb(31,28,22));
-        button.ToolTip=T("Wave’e destek ol","Support Wave")+" · buymeacoffee.com/oktayoss";
+        button.ToolTip=T("Wave’e destek ol","Support Wave")+" · buymeacoffee.com/oktaykirazkaya";
         System.Windows.Automation.AutomationProperties.SetName(button,title+" · Buy Me a Coffee");
         var row=new StackPanel{Orientation=Orientation.Horizontal};
         row.Children.Add(new System.Windows.Shapes.Path{

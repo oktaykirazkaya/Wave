@@ -2,7 +2,7 @@
 <h1 align="center">Wave Download Manager</h1>
 <p align="center">Windows için indirme yöneticisi · Türkçe ve İngilizce · x64</p>
 <p align="center"><a href="https://github.com/oktaykirazkaya/Wave/releases/latest"><img alt="Windows için indir" src="https://img.shields.io/badge/Windows_x64-Wave'i_indir-205BC6?style=for-the-badge"></a></p>
-<p align="center"><a href="https://wavedm.tr/"><strong>Wave web sitesi</strong></a> · <a href="https://github.com/oktaykirazkaya/Wave/releases">Sürümler</a> · <a href="docs/English.md">English</a> · <a href="https://github.com/oktaykirazkaya/Wave/issues">Sorun bildir</a> · <a href="https://buymeacoffee.com/oktayoss">Destek ol</a></p>
+<p align="center"><a href="https://wavedm.tr/"><strong>Wave web sitesi</strong></a> · <a href="https://github.com/oktaykirazkaya/Wave/releases">Sürümler</a> · <a href="docs/English.md">English</a> · <a href="https://github.com/oktaykirazkaya/Wave/issues">Sorun bildir</a> · <a href="https://buymeacoffee.com/oktaykirazkaya">Destek ol</a></p>
 
 Bağlantıları topluca ekle, indirme hızını sınırla ve dosyalarını türlerine göre klasörlere ayır. Kuyruk ve planlama ekranından aynı anda indirilecek dosya sayısını 1 ile 6 arasında ayarlayabilir, indirmeleri geceye bırakabilirsin. Sunucu destekliyorsa büyük dosyaları dört parçaya böler ve kesilen indirmeleri kaldığı yerden sürdürür.
 
