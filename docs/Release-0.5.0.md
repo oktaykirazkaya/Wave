@@ -10,7 +10,7 @@
 - Modern ve Retro görünüm, dört renk paleti ve son 60 saniyenin hız grafiği
 - GitHub üzerinden imza doğrulamalı güncelleme
 
-**0.4.x kullanıyorsan** bu kurulumu bir kez elle çalıştır. Gelecek sürümler için Ayarlar’dan otomatik güncellemeyi açabilirsin. Firefox eklentisi geçici olarak yüklenir. [Tarayıcı kurulumu](https://github.com/oktaykirazkaya/Wave#tarayıcıdan-gönder)
+**0.4.x kullanıyorsan** bu kurulumu bir kez elle çalıştır. Gelecek sürümler için Ayarlar’dan otomatik güncellemeyi açabilirsin. [Firefox eklentisini mağazadan yükle](https://addons.mozilla.org/tr/firefox/addon/wave-download-manager/) · [Tarayıcı kurulumu](https://github.com/oktaykirazkaya/Wave#tarayıcıdan-gönder)
 
 ### English
 

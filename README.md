@@ -22,11 +22,11 @@ Modern görünümde her dosya rafta bir kitap olarak görünür. Boyutu bilinen 
 
 ## Tarayıcıdan gönder
 
-Wave’de **Tarayıcıyı bağla → Bağlantıyı etkinleştir** düğmesine bas. Aynı penceredeki **Eklenti klasörünü aç** düğmesi kurulu dosyaları gösterir.
+Wave’de **Tarayıcıyı bağla** menüsünden tarayıcını seç ve **Bağlantıyı etkinleştir** düğmesine bas. Chrome ve Edge için aynı pencereden **Eklenti klasörünü aç**.
 
 | Tarayıcı | Eklentiyi yükleme |
 | --- | --- |
-| Firefox | `about:debugging#/runtime/this-firefox` → Geçici eklenti yükle → `firefox/manifest.json`. Firefox yeniden başlatıldığında tekrarla. |
+| Firefox | [Wave’i Mozilla Eklentileri’nde aç](https://addons.mozilla.org/tr/firefox/addon/wave-download-manager/) → **Firefox’a ekle** → İzinleri onayla. |
 | Chrome | `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle → `extension` klasörü |
 | Edge | `edge://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle → `extension` klasörü |
 

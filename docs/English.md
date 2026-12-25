@@ -12,9 +12,9 @@ Use **Settings → Open Wave guide** to explore the controls. Choose Next or Bac
 
 ## Browser integration
 
-Select **Connect browser → Enable integration** and open the extension folder from Wave.
+In Wave, open **Connect browser**, select your browser and click **Enable integration**. For Chrome and Edge, open the extension folder from the same window.
 
-- Firefox — use **Load Temporary Add-on** at `about:debugging#/runtime/this-firefox` and select `firefox/manifest.json`. Repeat after restarting Firefox.
+- Firefox — [open Wave on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/wave-download-manager/), click **Add to Firefox** and confirm the permissions.
 - Chrome and Edge — open `chrome://extensions` or `edge://extensions`, enable developer mode and load the unpacked `extension` directory.
 
 Refresh the page. Use the context menu or **Alt + Shift + W** to send a file. You can turn off automatic capture in the extension menu.
