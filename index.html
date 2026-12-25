@@ -216,7 +216,22 @@ function zoomIn(){
  const dialog=$('dialog'),pic=dialog.querySelector('img');
  pic.src=images[slide*2+Number(en)];pic.alt='Wave '+captions()[slide];dialog.showModal();syncCycle()
 }
-function browser(i){tab=i;document.querySelectorAll('#browser button').forEach((el,j)=>el.setAttribute('aria-pressed',j===i));$('#how').innerHTML='<li>'+t('Wave’de Tarayıcıyı bağla menüsüne gir. Tarayıcını seç ve Bağlantıyı etkinleştir’e bas.','In Wave, open Connect browser, choose your browser and enable integration.')+'</li><li>'+t('Tarayıcının adres çubuğuna şu adresi yapıştır','Paste this address into the browser')+'<br><button aria-label="'+t('Adresi kopyala','Copy address')+'" onclick="copyAddress(this)"><code>'+['about:debugging#/runtime/this-firefox','chrome://extensions','edge://extensions'][i]+'</code>'+icon('copy')+'</button></li><li>'+ (i?t('Geliştirici modunu aç. Paketlenmemiş öğe yükle ile Wave’in extension klasörünü seç.','Enable Developer mode. Choose Load unpacked and select the extension folder.'):t('Geçici eklenti yükle ile firefox klasöründeki manifest.json dosyasını seç. Firefox yeniden açıldığında bu adımı tekrarla.','Choose Load Temporary Add-on and select firefox/manifest.json. Repeat after restarting Firefox.'))+'</li>'}
+function browser(i){
+  tab=i;
+  document.querySelectorAll('#browser .switch button').forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
+  const connect=t('Wave’de Tarayıcıyı bağla menüsüne gir. Tarayıcını seç ve Bağlantıyı etkinleştir’e bas.','In Wave, open Connect browser, choose your browser and enable integration.');
+  if(i===0){
+    const store='https://addons.mozilla.org/'+t('tr','en-US')+'/firefox/addon/wave-download-manager/';
+    $('#how').innerHTML=`<li>${connect}</li>
+      <li><a class="btn primary" style="display:inline-flex" href="${store}" target="_blank" rel="noopener">${t('Firefox mağazasında aç','Open Firefox Add-ons')} ${icon('arrow')}</a></li>
+      <li>${t('Firefox’a ekle düğmesine bas, izinleri onayla ve açık sekmelerini yenile.','Click Add to Firefox, confirm the permissions and refresh your open tabs.')}</li>`;
+    return;
+  }
+  const address=i===1?'chrome://extensions':'edge://extensions';
+  $('#how').innerHTML=`<li>${connect}</li>
+    <li>${t('Tarayıcının adres çubuğuna şu adresi yapıştır','Paste this address into the browser')}<br><button aria-label="${t('Adresi kopyala','Copy address')}" onclick="copyAddress(this)"><code>${address}</code>${icon('copy')}</button></li>
+    <li>${t('Geliştirici modunu aç. Paketlenmemiş öğe yükle ile Wave’in extension klasörünü seç.','Enable Developer mode. Choose Load unpacked and select the extension folder.')}</li>`;
+}
 async function copyAddress(btn){
  const code=btn.querySelector('code');
  try{await navigator.clipboard.writeText(code.textContent);btn.lastElementChild.outerHTML='<span>✓</span>'}
