@@ -229,4 +229,8 @@ function progress(){let p=books[2][7];document.querySelectorAll('.meters b').for
 setInterval(()=>{if(!paused&&!document.hidden&&books[2][7]<100){books[2][7]=Math.min(100,books[2][7]+.075);books[2][7]>=100?refresh():progress()}},100);
 draw();
 loadRelease();
-</script></body></html>
+</script>
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e3dfc94beaa5411b9f9992072e1b006f"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body></html>
