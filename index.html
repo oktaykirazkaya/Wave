@@ -99,9 +99,25 @@ dialog img{max-height:89dvh;max-width:95vw;height:auto;width:auto}
 @media(max-width:900px),(pointer:coarse){.water i:nth-of-type(n+5){display:none}}
 @media(prefers-reduced-motion:no-preference){.stage:not(.stop) .water,.stage:not(.stop) .meters b{transition:transform .5s linear}}
 @media (prefers-reduced-motion:no-preference){
-  .rise{animation:wave-in 470ms cubic-bezier(.2,.7,.25,1) backwards}
-  @keyframes wave-in{from{opacity:.42;transform:translateY(var(--rise,14px))}to{opacity:1;transform:translateY(0)}}
-  @media(max-width:760px){.rise{--rise:8px;animation-duration:350ms}}
+  :root{--lift:42px}
+  @media(max-width:760px){:root{--lift:28px}}
+  @keyframes wave-in{
+    from{opacity:.16;translate:0 var(--lift)}
+    to{opacity:1;translate:0 0}
+  }
+  @supports (animation-timeline:view()) and (animation-range:entry-crossing 0% entry-crossing 34%){
+    :is(.showhead,.gallery,.spec,#browser>*,#faq>h2,#faq details){
+      animation:wave-in auto linear backwards;
+      animation-timeline:view(block);
+      animation-range:entry-crossing 0% entry-crossing 30%;
+    }
+    .gallery{animation-range-end:entry-crossing 39%}
+    .spec{animation-range-end:entry-crossing 34%}
+    #faq details{animation-range-end:entry-crossing 16%}
+  }
+  .rise{animation:wave-in 650ms cubic-bezier(.22,.68,.25,1) backwards}
+  .spec.rise:nth-child(2){animation-delay:65ms}
+  .spec.rise:nth-child(3){animation-delay:130ms}
 }
 </style></head><body><div id="site"></div><script>
 const $=s=>document.querySelector(s),root=document.documentElement,repo='https://github.com/oktaykirazkaya/Wave',images=["screens/0.6.6/shelf-tr.png","screens/0.6.6/shelf-en.png","screens/0.6.6/retro-tr.png","screens/0.6.6/retro-en.png","screens/0.6.6/settings-tr.png","screens/0.6.6/settings-en.png","screens/0.6.6/download-tr.png","screens/0.6.6/download-en.png"];
@@ -198,16 +214,17 @@ let sections;
 function watchSections(){
   sections?.disconnect();
   if(motion.matches || !('IntersectionObserver' in window))return;
+  if(CSS.supports('animation-timeline:view()') &&
+     CSS.supports('animation-range:entry-crossing 0% entry-crossing 34%'))return;
+  // Replay only after leaving the viewport below, never while reading.
   sections=new IntersectionObserver(entries=>{
     for(const entry of entries){
-      if(!entry.isIntersecting)continue;
-      sections.unobserve(entry.target);
-      if(!motion.matches)entry.target.classList.add('rise');
+      if(entry.isIntersecting)entry.target.classList.add('rise');
+      else if(entry.boundingClientRect.top>0)entry.target.classList.remove('rise');
     }
-  },{threshold:0});
-  for(const el of document.querySelectorAll('.showhead,.gallery,.spec,#browser,#faq')){
-    if(el.getBoundingClientRect().top>=innerHeight)sections.observe(el);
-  }
+  },{rootMargin:'0px 0px -32px 0px'});
+  document.querySelectorAll('.showhead,.gallery,.spec,#browser>*,#faq>h2,#faq details')
+    .forEach(el=>sections.observe(el));
 }
 function initGallery(){
  observer?.disconnect();inView=false;
