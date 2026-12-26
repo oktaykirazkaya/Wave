@@ -8,7 +8,9 @@ Bağlantıları topluca ekle, indirme hızını sınırla ve dosyalarını türl
 
 ![Wave’in indirme rafı ve seçili kitabın arka kapağı. Örnek veriler kullanılmıştır.](docs/wave.png)
 
-Modern görünümde her dosya rafta bir kitap olarak görünür. Boyutu bilinen indirmelerde su seviyesi ilerlemeyi gösterir. Kitaba tıklayarak kaynağına, konumuna ve indirme işlemlerine ulaşabilirsin. Yedi gün sonra sabitlenmemiş kitaplar Depo filtresinde de görünür. Dosyaların diskteki konumu değişmez.
+Sol menüde **İndirmeler**, **Kitaplık** veya **Araçlar** başlığına tıklayarak o bölümü daraltabilir ya da genişletebilirsin. Wave seçimini hatırlar.
+
+Modern görünümde her dosya rafta bir kitaptır. Seçtiğin kitabın kapağı dosya türüne göre değişir. Boyutu bilinen indirmelerde su seviyesi ilerlemeyi gösterir. Kitaba tıklayarak kaynağına, konumuna ve indirme işlemlerine ulaşabilirsin. Yedi gün sonra sabitlenmemiş kitaplar Depo filtresinde de görünür. Dosyaların diskteki konumu değişmez.
 
 **Ayarlar → Wave rehberini aç** ile düğmeleri yerinde tanıyabilirsin. İleri ve Geri ile gez, Esc ile çık. İşaretli bir düğmeye tıklarsan tur biter ve seçtiğin işlem açılır.
 

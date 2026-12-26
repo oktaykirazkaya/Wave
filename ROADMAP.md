@@ -24,9 +24,10 @@ Wave’in ilk önceliği, tarayıcı eklentisini mağazadan kurup Windows uygula
 ### Mağaza başvuruları için hazırlık
 
 - [ ] Her tarayıcı iznini ilgili işlevle eşleştirmek ve kullanılmayan izinleri kaldırmak.
-- [ ] Türkçe ve İngilizce gizlilik açıklamasını `wavedm.tr/privacy` adresinde yayımlamak. Eklentinin Wave’e aktardığı adresleri, sorgu parametrelerini ve oynatıcı kaynak bilgilerini açıklamak. Yerel geçmişin nasıl silindiğini ve web sitesindeki ölçümleri ayrı bölümlerde anlatmak.
+- [x] [Türkçe ve İngilizce gizlilik açıklaması](https://wavedm.tr/privacy/) yayımlandı.
 - [ ] Her mağaza için kurulum paketi, açıklama, ekran görüntüleri ve inceleme ekibinin tekrarlayabileceği test adımları hazırlamak.
-- [ ] Windows bağlantısında yalnızca doğrulanan eklenti kimliklerine izin vermek. Mevcut kurulumları koruyarak Opera ve Brave bağlantılarını sınamak.
+- [x] Firefox ve Edge mağaza bağlantılarını uygulamaya eklemek ve Edge mağaza kimliğini Windows bağlantısına tanımlamak.
+- [ ] Mevcut kurulumları koruyarak Opera ve Brave bağlantılarını sınamak.
 
 **Yayın ölçütü** · Her tarayıcıda temiz bir profille kurulumu, yeniden başlatmayı ve önceki sürümden güncellemeyi deneyeceğiz. Dosya, PDF ve gömülü video aktarımını doğrulayacağız. Otomatik yakalama kapalıyken veya Wave’e ulaşılamadığında indirme tarayıcıda devam edebilmeli.
 
@@ -51,6 +52,8 @@ Sürüm numaraları geliştirme hedeflerini gösterir. Kapsam ve sıra, test son
 
 ### 0.7 · Arayüz ve erişilebilirlik
 
+- [x] İndirmeler, Kitaplık ve Araçlar bölümlerini bağımsız daraltmak ve tercihleri saklamak.
+- [x] Yedi dosya kategorisi için ayrı raf kapakları çizmek.
 - [ ] Yan menüyü, simgeleri ve satır aralıklarını küçük pencerelerde daha okunaklı hâle getirmek.
 - [ ] Raf ve kompakt liste arasında geçiş yaparken aramayı, filtreleri ve seçili dosyayı korumak. Retro görünümü ayrı tutmak.
 - [ ] Uzun dosya adlarını kitap sırtlarında okunaklı göstermek. Su dolma animasyonunu ve tamamlanma efektini azaltılmış hareket tercihine uyarlamak.

@@ -4,13 +4,15 @@
 
 Run the **Wave-Setup-…exe** installer and select English. The installer includes .NET and the media tools. Choose **New download**, paste one HTTP or HTTPS link per line and select a destination. Wave runs one to six downloads at once and supports four parallel ranges when the server allows safe resumption.
 
-In Modern view, each download appears as a book. When the total size is known, the water level shows progress. Select a book to see its source, location and controls. After seven days, unpinned books also appear in Archive. Files stay in their original folders. Use **Queue & schedule** to set concurrency and plan overnight transfers.
+Click **Downloads**, **Library** or **Tools** to collapse or expand that section. Wave remembers your choices.
+
+In Modern view, each download appears as a book with a cover that reflects the file type. When the total size is known, the water level shows progress. Select a book to see its source, location and controls. After seven days, unpinned books also appear in Archive. Files stay in their original folders. Use **Queue & schedule** to set concurrency and plan overnight transfers.
 
 Use **Settings → Open Wave guide** to explore the controls. Choose Next or Back, press Esc to exit, or click a highlighted button to end the tour and open that control.
 
 The first time you close the window, choose **Minimize to tray** or **Exit Wave**. Check **Remember my choice** before choosing an action to use it on future closes. Leave it unchecked to be asked again. Change this preference under **Settings → When closing the window**. **Exit** in the tray menu always quits Wave.
 
-![Wave showing sample books and the speed history](wave-en.png)
+![Wave showing the collapsed Library section and a sample video cover](wave-en.png)
 
 ## Browser integration
 
