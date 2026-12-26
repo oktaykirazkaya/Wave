@@ -229,7 +229,13 @@ function browser(i){
       <li>${t('Firefox’a ekle düğmesine bas, izinleri onayla ve açık sekmelerini yenile.','Click Add to Firefox, confirm the permissions and refresh your open tabs.')}</li>`;
     return;
   }
-  const address=i===1?'chrome://extensions':'edge://extensions';
+  if(i===2){
+    $('#how').innerHTML=`<li>${t('Wave 0.6.6 veya üzerini kullan.','Use Wave 0.6.6 or later.')} ${connect}</li>
+      <li><a class="btn primary" style="display:inline-flex" href="https://microsoftedge.microsoft.com/addons/detail/knoffpfahhphklkganefnjnebcenelbh" target="_blank" rel="noopener">${t('Edge mağazasında aç','Open Microsoft Edge Add-ons')} ${icon('arrow')}</a></li>
+      <li>${t('Edge’de Al düğmesine bas, Uzantı ekle’yi seç ve açık sekmelerini yenile.','In Edge, click Get, select Add extension and refresh your open tabs.')}</li>`;
+    return;
+  }
+  const address='chrome://extensions';
   $('#how').innerHTML=`<li>${connect}</li>
     <li>${t('Tarayıcının adres çubuğuna şu adresi yapıştır','Paste this address into the browser')}<br><button aria-label="${t('Adresi kopyala','Copy address')}" onclick="copyAddress(this)"><code>${address}</code>${icon('copy')}</button></li>
     <li>${t('Geliştirici modunu aç. Paketlenmemiş öğe yükle ile Wave’in extension klasörünü seç.','Enable Developer mode. Choose Load unpacked and select the extension folder.')}</li>`;
