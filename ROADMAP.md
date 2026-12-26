@@ -6,7 +6,7 @@ Wave’in ilk önceliği, tarayıcı eklentisini mağazadan kurup Windows uygula
 
 ## Yayında
 
-- **Windows x64** · [Wave 0.6.4](https://github.com/oktaykirazkaya/Wave/releases/tag/v0.6.4) raf görünümü, indirme kuyruğu, zamanlama ve imza doğrulamalı güncelleme sunuyor.
+- **Windows x64** · [Wave 0.6.5](https://github.com/oktaykirazkaya/Wave/releases/tag/v0.6.5) ile pencereyi kapatırken indirmeleri sistem tepsisinde sürdürmeyi veya Wave’den çıkmayı seçebilir, tercihinizi kaydedebilirsiniz.
 - **Firefox** · [Wave 0.4.13](https://addons.mozilla.org/tr/firefox/addon/wave-download-manager/versions/) Mozilla mağazasında yayımlandı. Web sitesi ve kurulum belgeleri artık mağazaya yönlendiriyor.
 - **Web sitesi** · [wavedm.tr](https://wavedm.tr/) Türkçe ve İngilizce olarak yayında. İndirme düğmesi GitHub’daki son kararlı Windows paketini buluyor. Ziyaret istatistikleri için Cloudflare Web Analytics kullanılıyor.
 

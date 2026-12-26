@@ -36,20 +36,31 @@ public partial class MainWindow
         if(closing||askingClose)return;
         askingClose=true;
         int choice=0;
+        bool remember=false;
         try{
             // The taskbar can close a minimized window, which would hide its dialog too.
             Restore();
             var w=Sheet(T("Wave kapatılsın mı?","Close Wave?"),"\uE7E8",out var b);
-            Label(CardPanel(b),T("Wave sistem tepsisinde çalışıp indirmelere devam edebilir. Tamamen kapatırsan etkin indirmeler duraklatılır.",
+            var options=CardPanel(b);
+            Label(options,T("Wave sistem tepsisinde çalışıp indirmelere devam edebilir. Tamamen kapatırsan etkin indirmeler duraklatılır.",
                 "Wave can stay in the system tray and keep downloading. If you exit, active downloads are paused."),15);
+            var rememberChoice=Toggle(options,T("Seçimimi hatırla","Remember my choice"),false);
+            Label(options,T("Bu tercihi Ayarlar → Pencere kapatılınca bölümünden değiştirebilirsin.",
+                "Change this later in Settings → When closing the window."),12);
             Btn(b,T("Sistem tepsisine küçült","Minimize to tray"),()=>{choice=1;w.Close();},true);
             Btn(b,T("Wave’den çık","Exit Wave"),()=>{choice=2;w.Close();});
-            Label(b,T("Seçimin hatırlanır. Ayarlar’dan değiştirebilirsin.","Your choice is remembered. You can change it in Settings."),12);
             w.ShowDialog();
+            remember=rememberChoice.IsChecked==true;
         }finally{askingClose=false;}
         if(choice==0||closing)return;
-        data.CloseAction=choice;
-        try{Save();}catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){Notice(ex.Message);}
+        if(remember){
+            data.CloseAction=choice;
+            try{Save();}
+            catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){
+                data.CloseAction=0;
+                Notice(T("Kapatma tercihi kaydedilemedi.","Could not save your closing preference.")+"\n"+ex.Message);
+            }
+        }
         if(choice==1)Hide();else ExitWave();
     }
     string T(string tr,string en)=>data.English?en:tr;
@@ -149,7 +160,7 @@ public partial class MainWindow
         button.Margin=new Thickness(10,5,0,3);
         button.Background=new SolidColorBrush(Color.FromRgb(255,221,0));
         button.Foreground=new SolidColorBrush(Color.FromRgb(31,28,22));
-        button.ToolTip=T("Wave’e destek ol","Support Wave")+" · buymeacoffee.com/oktaykirazkaya";
+        button.ToolTip=T("Wave’e destek ol","Support Wave")+" · "+profile;
         System.Windows.Automation.AutomationProperties.SetName(button,title+" · Buy Me a Coffee");
         var row=new StackPanel{Orientation=Orientation.Horizontal};
         row.Children.Add(new System.Windows.Shapes.Path{
@@ -205,7 +216,7 @@ public partial class MainWindow
         Label(prefs,T("PDF → Documents    ·    Video → Video    ·    EXE → Programs","PDF → Documents    ·    Video → Video    ·    EXE → Programs"),12);
         var minimize=Toggle(prefs,T("Küçültünce sistem tepsisine gönder","Minimize to system tray"),data.Tray);
         Label(prefs,T("Pencere kapatılınca","When closing the window"));
-        var closeAction=Choices(prefs,[T("Sor","Ask"),T("Tepsiye küçült","Go to tray"),T("Çık","Exit")],data.CloseAction is 1 or 2?data.CloseAction:0,3);
+        var closeAction=Choices(prefs,[T("Her seferinde sor","Always ask"),T("Tepsiye küçült","Minimize to tray"),T("Wave’den çık","Exit Wave")],data.CloseAction is 1 or 2?data.CloseAction:0,3);
         Label(prefs,T("Hız sınırı (KB/sn)  ·  0 sınırsız","Speed limit (KB/s)  ·  0 unlimited"));
         var limit=new TextBox{Text=data.Limit.ToString(),Background=Paint("Panel")};prefs.Children.Add(limit);
         var releases=CardPanel(right);
