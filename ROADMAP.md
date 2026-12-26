@@ -6,7 +6,8 @@ Wave’in ilk önceliği, tarayıcı eklentisini mağazadan kurup Windows uygula
 
 ## Yayında
 
-- **Windows x64** · [Wave 0.6.5](https://github.com/oktaykirazkaya/Wave/releases/tag/v0.6.5) ile pencereyi kapatırken indirmeleri sistem tepsisinde sürdürmeyi veya Wave’den çıkmayı seçebilir, tercihinizi kaydedebilirsiniz.
+- **Windows x64** · [Wave 0.6.6](https://github.com/oktaykirazkaya/Wave/releases/tag/v0.6.6) ile yan menü bölümlerini daraltabilir, Firefox ve Edge mağazalarını doğrudan açabilirsiniz.
+- **Edge** · [Wave 0.4.13](https://microsoftedge.microsoft.com/addons/detail/knoffpfahhphklkganefnjnebcenelbh) Microsoft Edge Add-ons mağazasında yayında.
 - **Firefox** · [Wave 0.4.13](https://addons.mozilla.org/tr/firefox/addon/wave-download-manager/versions/) Mozilla mağazasında yayımlandı. Web sitesi ve kurulum belgeleri artık mağazaya yönlendiriyor.
 - **Web sitesi** · [wavedm.tr](https://wavedm.tr/) Türkçe ve İngilizce olarak yayında. İndirme düğmesi GitHub’daki son kararlı Windows paketini buluyor. Ziyaret istatistikleri için Cloudflare Web Analytics kullanılıyor.
 
@@ -14,8 +15,8 @@ Wave’in ilk önceliği, tarayıcı eklentisini mağazadan kurup Windows uygula
 
 | Tarayıcı | Mevcut durum | Sonraki adım |
 | --- | --- | --- |
-| Firefox | Mağazada yayında | Masaüstü uygulamasındaki geçici yükleme adımlarını mağaza bağlantısıyla değiştirmek |
-| Edge | Geliştirici modunda kurulabiliyor | İlk Chromium paketini Microsoft Edge Add-ons’a göndermek |
+| Firefox | Mağazada yayında | Yeni sürümlerde bağlantıyı test etmek |
+| Edge | Mağazada yayında | Yeni sürümlerde bağlantıyı test etmek |
 | Opera | Uyumluluk testi planlandı | Windows bağlantısını doğrulayıp Opera Add-ons’a başvurmak |
 | Chrome | Geliştirici modunda kurulabiliyor | Chrome Web Store’a başvurmak |
 | Brave | Chrome mağaza paketiyle test planlandı | Chrome Web Store üzerinden kurulumu ve otomatik güncellemeyi doğrulamak |

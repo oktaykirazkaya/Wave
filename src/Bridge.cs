@@ -22,7 +22,10 @@ static class Bridge
         File.WriteAllText(chromium,JsonSerializer.Serialize(new {
             name="wave.manager",description="Wave Download Manager",type="stdio",
             path=Path.Combine(AppContext.BaseDirectory,"WaveBridge.exe"),
-            allowed_origins=new[]{"chrome-extension://olnopocbljpjfaoodegmgnphifgpjjip/"}
+            allowed_origins=new[]{
+                "chrome-extension://olnopocbljpjfaoodegmgnphifgpjjip/", // Bundled Chromium extension
+                "chrome-extension://knoffpfahhphklkganefnjnebcenelbh/"  // Microsoft Edge Add-ons
+            }
         }));
         foreach(var browser in new[]{@"Google\Chrome",@"Microsoft\Edge"}){
             using var native=Registry.CurrentUser.CreateSubKey($@"Software\{browser}\NativeMessagingHosts\wave.manager");

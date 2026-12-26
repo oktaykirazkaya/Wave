@@ -31,7 +31,7 @@ public partial class MainWindow{
         var title=Line(Path.GetFileNameWithoutExtension(j.DisplayName),21);
         title.TextAlignment=TextAlignment.Center;title.FontFamily=new FontFamily("Georgia, Segoe UI");
         title.Foreground=Ink("#FFF1CE");
-        content.Children.Add(new Image{Source=CoverLandscape(color),Height=examples?126:98,Stretch=Stretch.Fill,Margin=new Thickness(0,6,0,8)});
+        content.Children.Add(new Image{Source=CoverLandscape(color,(FileGroup)Category(j)),Height=examples?126:98,Stretch=Stretch.Fill,Margin=new Thickness(0,6,0,8)});
         var status=new DockPanel();
         content.Children.Add(status);
         var progress=new TextBlock{Foreground=Brushes.White,FontWeight=FontWeights.SemiBold,FontSize=15,

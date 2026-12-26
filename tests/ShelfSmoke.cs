@@ -79,14 +79,23 @@ public partial class MainWindow{
                     var tabs=panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().First();
                     for(int n=0;n<3;n++){
                         ((Button)tabs.Children[n]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        if(!panel.Children.OfType<TextBlock>().Any(x=>x.Text.StartsWith(new[]{"about:debugging","chrome://","edge://"}[n])))throw new Exception("Browser");
+                        var actions=panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Last();
+                        var caption=(string)((Button)actions.Children[0]).Content;
+                        if(!caption.Contains(new[]{"Firefox",data.English?"folder":"klasör","Edge"}[n]))throw new Exception("Browser "+caption);
                     }
                 }
                 if(!data.Retro)Snapshot("tour"+i);
             }
             EndGuide();
         }
+        foreach(var group in Enum.GetValues<FileGroup>())
+            if(!CoverLandscape(System.Windows.Media.Colors.SteelBlue,group).IsFrozen)throw new Exception("Cover "+group);
+        foreach(var header in Nav.Children.OfType<Button>().Where(b=>b.Tag is NavGroup).ToList())
+            header.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Refresh();
+        if(Nav.Children.OfType<Button>().Count(b=>b.Visibility==Visibility.Visible)!=3)throw new Exception("Fold");
         await TestTour();
+        if(Nav.Children.OfType<Button>().Count(b=>b.Visibility==Visibility.Visible)!=3)throw new Exception("Restoring folds");
         Inspect(Stats);Inspect(()=>Detail(high));Inspect(()=>Plans(this,new()));Inspect(()=>ShowAdd("https://example.org/test.zip"));
         data.English=true;data.Retro=true;Apply();Refresh();await TestTour();Inspect(()=>Settings(this,new()));
         File.WriteAllText("out/qa-result.txt","PASS tour, browsers, shelf, archive, pinning, part counters, priority, parallel limit, scheduled start, rate, pause/resume, 10 MiB byte comparison, dialogs, EN retro.");

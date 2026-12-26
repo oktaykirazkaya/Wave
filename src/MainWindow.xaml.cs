@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     {
         public bool English {get;set;} = Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Wave","Language","tr") as string=="en";
         public bool SortByType {get;set;}=true;
+        public NavGroup Folded {get;set;}
         public bool Retro {get;set;}
         public bool GuideSeen {get;set;}
         public bool Dark {get;set;}=true;
@@ -202,7 +203,7 @@ public partial class MainWindow : Window
         Hint.Visibility=Search.Text.Length==0?Visibility.Visible:Visibility.Hidden;
         Heading.Text=L(filters[filter]);
         Nav.Children.Clear();
-        if(!data.Retro)NavHeading(T("İndirmeler","Downloads"));
+        if(!data.Retro)NavHeading(NavGroup.Downloads,T("İndirmeler","Downloads"));
         for(int i=0;i<filters.Length;i++) {
             int n=i;
             var panel=new DockPanel();
@@ -214,9 +215,11 @@ public partial class MainWindow : Window
             var b=new Button{Content=panel,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new Thickness(11,4,11,4),FontWeight=i==filter?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(0,1,0,1)};
             b.Background=i==filter?Paint("Choice"):Brushes.Transparent; b.Foreground=Paint(i==filter?"Link":"RailText");
             b.Click+=(_,_)=>{storage=false;chosen=null;ShelfScroll.ScrollToTop();filter=n;typeFilter=null;scheduledOnly=false;Refresh();};
-            Nav.Children.Add(b);if(Nav.Children.Count-1==focusIndex)b.Focus();
+            Nav.Children.Add(b);
         }
         PreviewNav();
+        ApplyFolds();
+        if(focusIndex>=0 && focusIndex<Nav.Children.Count)Nav.Children[focusIndex].Focus();
         if(Tour.Visibility==Visibility.Visible)Dispatcher.InvokeAsync(PositionGuide);
         updates.Clear();
         var visible=jobs.Where(j=>Match(j,filter)&&MatchesPreview(j)&&(!storage||Archived(j,DateTime.Now))).ToList();

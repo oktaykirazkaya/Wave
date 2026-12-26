@@ -2,7 +2,10 @@
 const source=name=>fs.readFileSync("extension/"+name+".js","utf8");
 const manifest=require("../extension/manifest.json");
 const id=crypto.createHash("sha256").update(Buffer.from(manifest.key,"base64")).digest("hex").slice(0,32).replace(/./g,n=>String.fromCharCode(97+parseInt(n,16)));
-assert.ok(fs.readFileSync("src/Bridge.cs","utf8").includes("chrome-extension://"+id+"/"));
+const bridge=fs.readFileSync("src/Bridge.cs","utf8");
+const edgeStoreId="knoffpfahhphklkganefnjnebcenelbh";
+for(const extensionId of [id,edgeStoreId])
+  assert.ok(bridge.includes("chrome-extension://"+extensionId+"/"),"Missing native messaging origin for "+extensionId);
 const event={addListener(){}},log=[];
 let enabled=true,offline=false,headers,click,menu,command;
 const base="https://example.org/",tab={id:5,url:base+"a.pdf#page=8"};

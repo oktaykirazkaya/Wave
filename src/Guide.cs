@@ -10,11 +10,30 @@ public partial class MainWindow {
     int browserChoice;
     void BrowserSteps(Panel parent){
         string[] names=["Firefox","Chrome","Edge"];
-        string[] addresses=["about:debugging#/runtime/this-firefox","chrome://extensions","edge://extensions"];
+        string[] addresses=["https://addons.mozilla.org/"+T("tr","en-US")+"/firefox/addon/wave-download-manager/",
+            "chrome://extensions","https://microsoftedge.microsoft.com/addons/detail/knoffpfahhphklkganefnjnebcenelbh"];
         var tabs=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};
         parent.Children.Add(tabs);
         var path=Label(parent,"",14,"Link");
         var instructions=Label(parent,"",14,"Text");
+        var row=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
+        parent.Children.Add(row);
+        var open=Btn(row,"",()=>{
+            if(browserChoice==1){
+                Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"extension")){UseShellExecute=true});
+                return;
+            }
+            try{
+                var url=addresses[browserChoice];
+                var start=browserChoice==2?new ProcessStartInfo("microsoft-edge:"+url):new ProcessStartInfo("firefox.exe",url);
+                start.UseShellExecute=true;
+                Process.Start(start);
+            }catch(System.ComponentModel.Win32Exception){
+                Notice(T("Tarayıcı açılamadı. Adresi kopyalayıp tarayıcıya yapıştır.","Could not open the browser. Copy the address and paste it into your browser."));
+            }
+        },true);
+        open.Margin=new Thickness(2);open.Padding=new Thickness(3,8,3,8);
+        Btn(row,T("Adresi kopyala","Copy address"),()=>Clipboard.SetText(addresses[browserChoice])).Margin=new Thickness(2);
         void Select(int n){
             browserChoice=n;
             for(int i=0;i<3;i++){
@@ -22,12 +41,19 @@ public partial class MainWindow {
                 tab.Background=Paint(i==n?"Accent":"Soft");
                 tab.Foreground=i==n?Brushes.White:Paint("Link");
             }
-            path.Text=addresses[n];
-            instructions.Text=n==0?
-                T("Bu adresi Firefox’ta aç. Geçici eklenti yükle’ye bas ve firefox klasöründeki manifest.json dosyasını seç. Firefox’u yeniden başlatınca bu adımı tekrarla.",
-                  "Open this address in Firefox. Choose Load Temporary Add-on and select manifest.json in the firefox folder. Repeat after restarting Firefox."):
-                T($"Bu adresi {names[n]}’de aç. Geliştirici modunu aç, Paketlenmemiş öğe yükle’ye bas ve extension klasörünü seç.",
-                  $"Open this address in {names[n]}. Enable Developer mode, click Load unpacked and select the extension folder.");
+            path.Text=n==1?addresses[n]:"";
+            path.Visibility=n==1?Visibility.Visible:Visibility.Collapsed;
+            open.Content=n switch{
+                0=>T("Firefox’ta aç","Open in Firefox"),
+                2=>T("Edge’de aç","Open in Edge"),
+                _=>T("Eklenti klasörünü aç","Open extension folder")
+            };
+            instructions.Text=n switch{
+                0=>T("Mozilla mağazasında Firefox’a ekle’ye bas ve izinleri onayla.","Select Add to Firefox on Mozilla Add-ons and confirm the permissions."),
+                2=>T("Edge mağazasında Al’a, ardından Uzantı ekle’ye bas.","Select Get on Microsoft Edge Add-ons, then Add extension."),
+                _=>T("Bu adresi Chrome’da aç. Geliştirici modunu aç, Paketlenmemiş öğe yükle’ye bas ve extension klasörünü seç.",
+                    "Open this address in Chrome. Enable Developer mode, click Load unpacked and select the extension folder.")
+            };
             if(Tour.IsVisible)Dispatcher.InvokeAsync(PositionGuide);
         }
         for(int i=0;i<3;i++){
@@ -35,12 +61,6 @@ public partial class MainWindow {
             Btn(tabs,names[i],()=>Select(index)).Margin=new Thickness(2,5,2,2);
         }
         Select(browserChoice);
-        var row=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
-        parent.Children.Add(row);
-        Btn(row,T("Adresi kopyala","Copy address"),()=>Clipboard.SetText(path.Text)).Margin=new Thickness(2);
-        var folder=Btn(row,T("Eklenti klasörünü aç","Open extension folder"),()=>
-            Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,browserChoice==0?"firefox":"extension")){UseShellExecute=true}));
-        folder.Margin=new Thickness(2);folder.Padding=new Thickness(3,8,3,8);
     }
 
     void EnableBrowser(Panel parent){
@@ -84,6 +104,7 @@ public partial class MainWindow {
         outline.Background=Brushes.Transparent;
         outline.MouseLeftButtonUp+=UseTarget;
         Tour.Visibility=Visibility.Visible;
+        ApplyFolds();
         Tour.Children.Add(shade);Tour.Children.Add(outline);Tour.Children.Add(note);
         Tour.SizeChanged+=ResizeGuide;
         guideIndex=0;
@@ -100,6 +121,7 @@ public partial class MainWindow {
         outline.MouseLeftButtonUp-=UseTarget;
         Tour.SizeChanged-=ResizeGuide;
         Tour.Children.Clear();Tour.Visibility=Visibility.Collapsed;
+        ApplyFolds();
         NavScroll.ScrollToVerticalOffset(previousScroll);
         if(!data.GuideSeen){data.GuideSeen=true;Save();}
         if(!data.Retro)Search.Focus();else Table.Focus();

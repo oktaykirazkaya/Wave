@@ -24,13 +24,13 @@ Pencereyi ilk kapattığında **Sistem tepsisine küçült** veya **Wave’den �
 
 ## Tarayıcıdan gönder
 
-Wave’de **Tarayıcıyı bağla** menüsünden tarayıcını seç ve **Bağlantıyı etkinleştir** düğmesine bas. Chrome ve Edge için aynı pencereden **Eklenti klasörünü aç**.
+Wave’de **Tarayıcıyı bağla** menüsünden tarayıcını seç ve **Bağlantıyı etkinleştir** düğmesine bas. Chrome için aynı pencereden **Eklenti klasörünü aç**.
 
 | Tarayıcı | Eklentiyi yükleme |
 | --- | --- |
 | Firefox | [Wave’i Mozilla Eklentileri’nde aç](https://addons.mozilla.org/tr/firefox/addon/wave-download-manager/) → **Firefox’a ekle** → İzinleri onayla. |
 | Chrome | `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle → `extension` klasörü |
-| Edge | `edge://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle → `extension` klasörü |
+| Edge | [Wave’i Edge mağazasında aç](https://microsoftedge.microsoft.com/addons/detail/knoffpfahhphklkganefnjnebcenelbh) → **Al** → **Uzantı ekle**. Wave 0.6.6 veya üzeri gerekir. |
 
 Açık sekmeyi yenile. Bağlantılarda sağ tık menüsünü, açık PDF veya dosyada **Alt + Shift + W** kısayolunu kullan. Otomatik yakalamayı eklenti menüsünden kapatabilirsin.
 

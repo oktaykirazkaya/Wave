@@ -83,9 +83,35 @@ public partial class MainWindow{
     bool MatchesPreview(Job j)=>(data.Retro||((!scheduledOnly||j.Scheduled!=null)&&(typeFilter==null||Category(j)==(int)typeFilter))) &&
         (j.DisplayName.Contains(Search.Text,StringComparison.OrdinalIgnoreCase)||
          Uri.TryCreate(j.Url,UriKind.Absolute,out var u)&&u.Host.Contains(Search.Text,StringComparison.OrdinalIgnoreCase));
-    void NavHeading(string text){
-        Nav.Children.Add(new TextBlock{Text=text,Foreground=Paint("RailText"),Opacity=.76,FontSize=12,
-            FontWeight=FontWeights.SemiBold,Margin=new Thickness(11,Nav.Children.Count==0?0:6,0,2)});
+    [Flags] enum NavGroup { None=0, Downloads=1, Library=2, Tools=4 }
+    void NavHeading(NavGroup group,string text){
+        var row=new DockPanel();
+        var arrow=new TextBlock{FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=10,VerticalAlignment=VerticalAlignment.Center};
+        DockPanel.SetDock(arrow,Dock.Right);
+        row.Children.Add(arrow);
+        row.Children.Add(new TextBlock{Text=text,FontSize=12,FontWeight=FontWeights.SemiBold});
+        var header=Btn(Nav,"",()=>{data.Folded^=group;ApplyFolds();Save();});
+        header.Tag=group;
+        header.Content=row;
+        header.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+        header.Background=Brushes.Transparent;
+        header.Foreground=Paint("RailText");
+        header.Opacity=.85;
+        header.Margin=new Thickness(0,group==NavGroup.Downloads?0:5,0,1);
+        header.Padding=new Thickness(11,4,12,4);
+    }
+    void ApplyFolds(){
+        bool folded=false;
+        foreach(var button in Nav.Children.OfType<Button>()){
+            if(button.Tag is NavGroup group){
+                folded=!Tour.IsVisible && (data.Folded & group)!=0;
+                var row=(DockPanel)button.Content;
+                ((TextBlock)row.Children[0]).Text=folded?"\uE76C":"\uE70D";
+                var action=folded?T("Genişlet","Expand"):T("Daralt","Collapse");
+                button.ToolTip=action;
+                System.Windows.Automation.AutomationProperties.SetName(button,((TextBlock)row.Children[1]).Text+" · "+action);
+            }else button.Visibility=folded?Visibility.Collapsed:Visibility.Visible;
+        }
     }
     void PreviewNav(){
         PlanButton.Content=T("Kuyruk ve planlama","Queue & schedule");
@@ -110,14 +136,14 @@ public partial class MainWindow{
         void Select(FileGroup? group){storage=false;chosen=null;ShelfScroll.ScrollToTop();filter=0;typeFilter=group;scheduledOnly=group==null;Refresh();}
         var jobs=examples?displayBooks:data.Jobs;
         Entry(T("Planlananlar","Scheduled")+"   "+jobs.Count(j=>j.Scheduled!=null),"\uE823",()=>Select(null),scheduledOnly);
-        NavHeading(T("Kitaplık","Library"));
+        NavHeading(NavGroup.Library,T("Kitaplık","Library"));
         Entry(T("Depo","Archive")+"   "+jobs.Count(j=>Archived(j,DateTime.Now)),"archive",()=>OpenShelf(true,examples),storage);
         if(!examples && jobs.Any(j=>Archived(j,DateTime.Now)&&!j.Reviewed))Entry(T("Toparla","Review"),"shelf",ReviewBooks);
         if(examples)Entry(T("Dosyalarıma dön","My downloads"),"shelf",()=>OpenShelf(false));
         var names=new[]{"",T("Arşivler","Archives"),T("Belgeler","Documents"),T("Müzik","Music"),T("Programlar","Programs"),"Video",T("Resimler","Pictures"),T("Diğer","Other")};
         foreach(var group in jobs.Select(x=>(FileGroup)Category(x)).Distinct().Order())
             Entry(names[(int)group],"kind"+(int)group,()=>Select(group),typeFilter==group);
-        NavHeading(T("Araçlar","Tools"));
+        NavHeading(NavGroup.Tools,T("Araçlar","Tools"));
         Entry(T("İstatistikler","Statistics"),"\uE9D2",Stats);
         Entry(T("Liste içe aktar","Import list"),"\uE8B5",()=>{
             var dlg=new OpenFileDialog{Filter="TXT|*.txt"};if(dlg.ShowDialog(this)==true)Import(dlg.FileName);
