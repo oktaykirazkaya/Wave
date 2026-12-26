@@ -105,19 +105,13 @@ dialog img{max-height:89dvh;max-width:95vw;height:auto;width:auto}
     from{opacity:.16;translate:0 var(--lift)}
     to{opacity:1;translate:0 0}
   }
-  @supports (animation-timeline:view()) and (animation-range:entry-crossing 0% entry-crossing 34%){
-    :is(.showhead,.gallery,.spec,#browser>*,#faq>h2,#faq details){
-      animation:wave-in auto linear backwards;
-      animation-timeline:view(block);
-      animation-range:entry-crossing 0% entry-crossing 30%;
-    }
-    .gallery{animation-range-end:entry-crossing 39%}
-    .spec{animation-range-end:entry-crossing 34%}
-    #faq details{animation-range-end:entry-crossing 16%}
-  }
-  .rise{animation:wave-in 650ms cubic-bezier(.22,.68,.25,1) backwards}
-  .spec.rise:nth-child(2){animation-delay:65ms}
-  .spec.rise:nth-child(3){animation-delay:130ms}
+  .rise{animation:wave-in 780ms cubic-bezier(.19,.78,.32,1) backwards}
+  .spec.rise:nth-child(2){animation-delay:90ms}
+  .spec.rise:nth-child(3){animation-delay:180ms}
+  .stage{animation:shelf-arrival 850ms cubic-bezier(.2,.72,.28,1) backwards}
+  @keyframes shelf-arrival{from{opacity:.3;translate:0 32px;scale:.96}to{opacity:1;translate:0 0;scale:1}}
+  .hero .lines{width:116%;left:-8%;transition:translate 220ms ease-out}
+  .hero .stage{transition:transform 240ms ease-out}
 }
 </style></head><body><div id="site"></div><script>
 const $=s=>document.querySelector(s),root=document.documentElement,repo='https://github.com/oktaykirazkaya/Wave',images=["screens/0.6.6/shelf-tr.png","screens/0.6.6/shelf-en.png","screens/0.6.6/retro-tr.png","screens/0.6.6/retro-en.png","screens/0.6.6/settings-tr.png","screens/0.6.6/settings-en.png","screens/0.6.6/download-tr.png","screens/0.6.6/download-en.png"];
@@ -210,22 +204,39 @@ ${captions().map((name,i)=>'<img class="screen" width="2248" height="1530" alt="
 showRelease();
 theme(false);browser(tab);watchDemo();choose(current);initGallery();watchSections()}
 function theme(change=true){if(change)day=!day;root.classList.toggle('day',day);$('#theme').innerHTML=icon(day?'moon':'sun');$('#theme').ariaLabel=day?t('Koyu tema','Dark mode'):t('Açık tema','Light mode');$('meta[name="theme-color"]').content=day?'#ffffff':'#060c18'}
-let sections;
+let sections,heroFrame=0;
+function moveHero(){
+  if(heroFrame || motion.matches)return;
+  heroFrame=requestAnimationFrame(()=>{
+    heroFrame=0;
+    if(motion.matches)return;
+    const hero=$('.hero');
+    const progress=Math.max(0,Math.min(1,scrollY/Math.max(1,hero.offsetHeight*.72)));
+    const mobile=innerWidth<=900;
+    hero.querySelector('.lines').style.translate=(progress*6)+'% '+(-progress*9)+'%';
+    hero.querySelector('.stage').style.transform='translateY('+(progress*(mobile?26:62))+'px) rotate('+(-progress*1.8)+'deg)';
+  });
+}
+window.addEventListener('scroll',moveHero,{passive:true});
 function watchSections(){
   sections?.disconnect();
-  if(motion.matches || !('IntersectionObserver' in window))return;
-  if(CSS.supports('animation-timeline:view()') &&
-     CSS.supports('animation-range:entry-crossing 0% entry-crossing 34%'))return;
-  // Replay only after leaving the viewport below, never while reading.
+  if(motion.matches){
+    $('.lines').style.translate='';
+    $('.stage').style.transform='';
+    return;
+  }
+  moveHero();
+  if(!('IntersectionObserver' in window))return;
   sections=new IntersectionObserver(entries=>{
     for(const entry of entries){
       if(entry.isIntersecting)entry.target.classList.add('rise');
       else if(entry.boundingClientRect.top>0)entry.target.classList.remove('rise');
     }
-  },{rootMargin:'0px 0px -32px 0px'});
+  },{rootMargin:'0px 0px -64px 0px'});
   document.querySelectorAll('.showhead,.gallery,.spec,#browser>*,#faq>h2,#faq details')
     .forEach(el=>sections.observe(el));
 }
+motion.addEventListener('change',watchSections);
 function initGallery(){
  observer?.disconnect();inView=false;
  observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;syncCycle()},{threshold:0.3});
