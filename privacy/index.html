@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wave · Gizlilik / Privacy</title>
+<style>
+:root{color-scheme:light dark;--blue:light-dark(#1258b5,#75caff);--line:light-dark(#d4dfed,#34465e)}
+body{margin:auto;padding:0 6% 4rem;max-width:44rem;font:17px/1.65 system-ui,sans-serif;color:light-dark(#182d48,#e5eef8);background:light-dark(#f9fcff,#101b29)}
+nav{display:flex;align-items:center;gap:1.2rem;padding:1.4rem 0;border-bottom:1px solid var(--line)}nav a:first-child{margin-right:auto;font-size:1.45rem;font-weight:800;text-decoration:none}
+a{color:var(--blue);text-underline-offset:.2em}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.15;letter-spacing:-.04em}h2{font-size:1.2rem;margin:2rem 0 .4rem}p{margin:.45rem 0}article{padding:1rem 0 2rem;border-bottom:1px solid var(--line)}code{overflow-wrap:anywhere}small{opacity:.8}
+</style>
+<nav><a href="/">Wave</a><a href="#tr">Türkçe</a><a href="#en" lang="en">English</a></nav>
+<main>
+<article id="tr">
+<h1>Wave gizlilik politikası</h1><small>26 Aralık 2026 · Wave Download Manager · Oktay Kirazkaya</small>
+<h2>Tarayıcı eklentisi</h2>
+<p>Wave dosya, PDF ve video bağlantılarını bulmak için HTTP ve HTTPS sayfalarındaki bağlantıları, medya öğelerini ve ağ isteklerini tarayıcıda inceler. Son medya adreslerini sekme ve çerçeve bazında geçici olarak bellekte tutar.</p>
+<p>Bir bağlantıyı Wave’e gönderdiğinizde veya otomatik yakalama devreye girdiğinde eklenti, adresi sorgu parametreleriyle birlikte bilgisayarınızdaki Wave uygulamasına iletir. Bu parametreler geçici erişim bilgileri içerebilir. Bazı videolar için oynatıcının Origin ve Referer başlıklarından alınan protokol, alan adı ve varsa port da iletilir. Eklenti tarayıcı çerezlerini Wave’e aktarmaz.</p>
+<h2>Veriler nereye gider?</h2>
+<p>Wave ve medya araçları dosyayı almak için ilgili içerik sunucularına bağlanır. Bu sunucular IP adresinizi, istenen adresi ve gerektiğinde oynatıcı kaynak bilgilerini alır. Güncelleme denetimi GitHub’a bağlanır. Eklenti, indirme adreslerini analiz veya reklam hizmetlerine göndermez.</p>
+<h2>Tercihler ve geçmiş</h2>
+<p>Otomatik yakalama başlangıçta açıktır. Eklenti menüsünden kapatabilirsiniz. Tercih tarayıcıda saklanır. Sayfa ve ağ erişimini durdurmak için eklentiyi devre dışı bırakın veya kaldırın.</p>
+<p>Windows uygulaması indirme geçmişini ve adresleri <code>%LOCALAPPDATA%\Akis\library.json</code> dosyasında düz metin olarak tutar. Kaydı silmek için indirmeyi durdurun ve <strong>Listeden kaldır</strong> seçeneğini kullanın. Tamamlanan dosya diskte kalır. Eklentiyi kaldırmak masaüstü geçmişini silmez.</p>
+<h2>Web sitesi ve iletişim</h2>
+<p>wavedm.tr, GitHub Pages üzerinde çalışır. Ana sayfa son sürümü GitHub’dan alır ve ziyaretleri, sayfa görüntülenmelerini ve performansı ölçmek için Cloudflare Web Analytics kullanır. Bu ölçüm tarayıcı eklentisinde çalışmaz.</p>
+<p><a href="https://github.com/oktaykirazkaya/Wave/issues">Wave destek sayfası</a> herkese açıktır. Özel bağlantı, kişisel bilgi veya geçmiş dosyası paylaşmayın.</p>
+</article>
+<article id="en" lang="en">
+<h1>Wave privacy policy</h1><small>26 December 2026 · Wave Download Manager · Oktay Kirazkaya</small>
+<h2>Browser extension</h2>
+<p>Wave examines links, media elements and network requests on HTTP and HTTPS pages in your browser to detect files, PDFs and videos. It temporarily keeps recent media URLs in memory by tab and frame.</p>
+<p>When you send a link or automatic capture detects a download, the extension passes the URL, including query parameters, to Wave on your computer. These parameters may contain temporary access tokens. For some videos, Wave also receives the scheme, host and optional port from the player’s Origin and Referer headers. The extension does not forward browser cookies to Wave.</p>
+<h2>Where data goes</h2>
+<p>Wave and its media tools contact content servers to fetch files. Those servers receive your IP address, the requested URL and any required player origin information. Update checks contact GitHub. The extension does not send download URLs to analytics or advertising services.</p>
+<h2>Preferences and history</h2>
+<p>Automatic capture is on by default. Turn it off in the extension menu. Your browser stores that preference locally. Disable or remove the extension to stop access to pages and network requests.</p>
+<p>The Windows app stores download history and URLs in plain text in <code>%LOCALAPPDATA%\Akis\library.json</code>. Stop the download and choose <strong>Remove from list</strong> to delete its record. Completed files stay on disk. Removing the extension does not erase desktop history.</p>
+<h2>Website and contact</h2>
+<p>GitHub Pages hosts wavedm.tr. The homepage checks GitHub for the latest release and uses Cloudflare Web Analytics to measure visits, page views and performance. The extension does not run this analytics service.</p>
+<p>The <a href="https://github.com/oktaykirazkaya/Wave/issues">Wave support page</a> is public. Do not post private links, personal information or your history file.</p>
+</article></main></html>
