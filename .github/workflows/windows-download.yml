@@ -1,0 +1,40 @@
+name: Maintain direct Windows download
+on:
+  release:
+    types: [published, released]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wave-windows-download
+  cancel-in-progress: false
+
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify and publish stable installer alias
+        shell: bash
+        run: |
+          set -euo pipefail
+          release=$(gh api "repos/$GH_REPO/releases/latest")
+          tag=$(jq -er '.tag_name' <<< "$release")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="Wave-Setup-${tag#v}.exe"
+          digest() {
+            jq -r --arg name "$1" '.assets[] | select(.name==$name and .state=="uploaded" and .size>0) | .digest' <<< "$release"
+          }
+          expected=$(digest "$file")
+          [[ "$expected" =~ ^sha256:[a-f0-9]{64}$ ]]
+          if [[ "$(digest Wave-Setup.exe)" == "$expected" ]]; then exit 0; fi
+          gh release download "$tag" -p "$file" -O Wave-Setup.exe
+          echo "${expected#sha256:}  Wave-Setup.exe" | sha256sum -c -
+          gh release upload "$tag" Wave-Setup.exe
+          release=$(gh api "repos/$GH_REPO/releases/tags/$tag")
+          [[ "$(digest Wave-Setup.exe)" == "$expected" ]]
