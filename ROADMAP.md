@@ -6,10 +6,17 @@ Wave’in ilk önceliği, tarayıcı eklentisini mağazadan kurup Windows uygula
 
 ## Yayında
 
-- **Windows x64** · [Wave 0.6.6](https://github.com/oktaykirazkaya/Wave/releases/tag/v0.6.6) ile yan menü bölümlerini daraltabilir, Firefox ve Edge mağazalarını doğrudan açabilirsiniz.
+- **Windows x64** · [Wave 0.6.8](https://github.com/oktaykirazkaya/Wave/releases/tag/v0.6.8)
 - **Edge** · [Wave 0.4.13](https://microsoftedge.microsoft.com/addons/detail/knoffpfahhphklkganefnjnebcenelbh) Microsoft Edge Add-ons mağazasında yayında.
 - **Firefox** · [Wave 0.4.13](https://addons.mozilla.org/tr/firefox/addon/wave-download-manager/versions/) Mozilla mağazasında yayımlandı. Web sitesi ve kurulum belgeleri artık mağazaya yönlendiriyor.
 - **Web sitesi** · [wavedm.tr](https://wavedm.tr/) Türkçe ve İngilizce olarak yayında. İndirme düğmesi GitHub’daki son kararlı Windows paketini buluyor. Ziyaret istatistikleri için Cloudflare Web Analytics kullanılıyor.
+
+## Wave 0.6.8
+
+- **Kuyruk** · Planlanan işler dahil indirmeler başarıyla bitince tek seferlik uyku veya kapatma ve 60 saniyelik iptal süresi.
+- **Sürdürme** · Aralık destekli dosyalarda kalan baytlar, desteklemeyenlerde açık bağlantı veya kaydedilmiş kısmı karşılaştırarak devam etme. Uyumlu videolarda geçici dosyaları ve parça kaydını koruma.
+- **Arayüz** · Katlanmış grupları hatırlayan simge menüsü, tek satırlı araç çubuğu, çoklu seçim, görev çubuğu ilerlemesi ve isteğe bağlı deniz efektleri.
+- **Tarayıcı** · Eklenti 0.4.14 ile açık sayfadaki HTTP ve HTTPS bağlantılarını listeleme, filtreleme ve seçilenleri tek seferde Wave’in onay penceresine gönderme.
 
 ## Sıradaki öncelik · Tarayıcı mağazaları
 
@@ -61,18 +68,23 @@ Sürüm numaraları geliştirme hedeflerini gösterir. Kapsam ve sıra, test son
 
 ### 0.8 · İndirme motoru
 
-- [ ] Bağlantı kesildiğinde indirmeyi sürdürmek, süresi dolan adresleri yenilemek ve kaynak değiştiğinde eski parçaların yeni dosyayla birleşmesini önlemek.
+- [x] Aynı dosya yolundaki süresi dolan adresi yenilerken güçlü ETag, boyut ve aralık yanıtlarını denetlemek. Uyuşmazlıkta parçaları korumak.
+- [ ] Farklı CDN adreslerinde ve yenilenen medya listelerinde dosya kimliğini güvenilir biçimde doğrulamak.
+- [ ] Haftanın belirli günlerinde tekrarlanan kuyruklar ve kaçırılan çalıştırmalar için kullanıcı tercihleri.
+- [ ] Alan adı veya dosya uzantısına göre özel kategori ve klasör kuralları.
 - [ ] Hız ve kalan süre tahminlerini iyileştirmek. Kaynak sağlama toplamı sunuyorsa dosyayı indirme sonunda doğrulamak.
 - [ ] Dosya başına 1, 4, 8, 16 ve 32 bağlantıyı karşılaştırmak. Eşzamanlı dosya sayısını ayrı yönetmek.
-- [ ] Ölçümler fayda gösterirse yavaş kalan parçaları yeniden bölmek. Sunucu sınır koyduğunda veya hız artmadığında bağlantı sayısını azaltmak.
+- [ ] Ölçümler fayda gösterirse yavaş kalan parçaları dinamik olarak yeniden bölmek ve açık bağlantıların yeniden kullanımını ölçmek. Sunucu sınır koyduğunda veya hız artmadığında bağlantı sayısını azaltmak.
 
 Wave 0.6.4, uygun sunucularda 4 MiB ve üzeri dosyaları dört parçaya böler. 32 bağlantı deneylerdeki üst sınırdır.
 
 ### 0.9 · Medya algılama ve tarayıcı denetimleri
 
 - [ ] Beş tarayıcıda doğrudan dosya, PDF, gömülü video, HLS ve DASH testlerini ortaklaştırmak. Kaçırılan ve yanlış algılanan dosyaları raporlamak.
-- [ ] Eklenti panelinde indirilebilir dosyaları listelemek. Desteklenen videolarda kalite ve ses biçimi seçimi sunmak.
+- [ ] Sayfa bağlantılarına dosya türü filtreleri eklemek. Desteklenen videolarda kalite ve ses biçimi seçimi sunmak.
 - [ ] Siteye özel yakalama tercihleri eklemek. Oturum gerektiren bağlantılarda özel adresleri günlüklere yazmadan hatanın nedenini açıklamak.
+
+- [ ] Oturum gerektiren indirmelerde tarayıcı üzerinden devam etme ve yalnızca kullanıcı onayıyla ilgili isteğe özel erişim seçeneklerini değerlendirmek. Kalıcı çerez aktarımından kaçınmak.
 
 ### 1.0 · Kararlılık
 
@@ -82,4 +94,7 @@ Wave 0.6.4, uygun sunucularda 4 MiB ve üzeri dosyaları dört parçaya böler. 
 
 ## 1.0 sonrası · Araştırma
 
-İndirme motorunu Windows arayüzünden ayırıp Avalonia ile bir raf prototipi geliştirmeyi planlıyoruz. macOS’ta indirme, tarayıcı bağlantısı, medya araçları ve paketleme denemeleri Linux desteğinin kapsamını belirlemeye yardımcı olacak. Toplu site indirme de değerlendirme aşamasında.
+İndirme motorunu Windows arayüzünden ayırıp Avalonia ile bir raf prototipi geliştirmeyi planlıyoruz. macOS’ta indirme, tarayıcı bağlantısı, medya araçları ve paketleme denemeleri Linux desteğinin kapsamını belirlemeye yardımcı olacak.
+
+- [ ] Zamanlanabilir site tarayıcısı için alan adı, derinlik, hız ve boyut sınırlarını araştırmak.
+- [ ] FTP ve MMS desteğini kullanıcı talebi, bakım maliyeti ve güvenlik açısından değerlendirmek.

@@ -45,10 +45,11 @@ public partial class MainWindow{
         Shelves.LayoutTransform=new ScaleTransform(zoom,zoom);
     }
     void DrawBooks(List<Job> visible){
-        if(FolderIcon.Children.Count==0){FolderIcon.Children.Add(Symbol("folder"));SettingsIcon.Children.Add(Symbol("settings"));BrowserIcon.Children.Add(Symbol("browser"));}
+        if(FolderIcon.Children.Count==0){FolderIcon.Children.Add(PlainIcon("folder"));SettingsIcon.Children.Add(PlainIcon("settings"));BrowserIcon.Children.Add(PlainIcon("browser"));}
+        PrepareSelection(visible);
         var now=DateTime.Now;
         lastShelf=now;liveDetail=null;bookLabels.Clear();ShelfBytes.Text=ShelfRate.Text="";
-        Shelves.Children.Clear();Shelves.LayoutTransform=Transform.Identity;ShelfDetail.Child=null;
+        tides.Clear();Shelves.Children.Clear();Shelves.LayoutTransform=Transform.Identity;ShelfDetail.Child=null;
         var list=visible.OrderBy(j=>j.Complete).ThenByDescending(j=>j.Stop!=null||examples&&!j.Complete).ThenByDescending(j=>j.Priority).ThenByDescending(j=>j.FinishedAt).ToList();
         ShelfDetail.Visibility=list.Count==0?Visibility.Collapsed:Visibility.Visible;
         Grid.SetColumnSpan((Grid)ShelfScroll.Parent, list.Count==0?2:1);
@@ -65,13 +66,13 @@ public partial class MainWindow{
         var selected=list.FirstOrDefault(x=>x.Id==chosen)??list[0];
         var spines=new List<(Job job,Border spine,TranslateTransform offset)>();
         void Select(Job j){
-            chosen=j.Id;
+            if(!selecting)chosen=j.Id;
             foreach(var item in spines){
-                bool on=item.job==j;
+                bool on=selecting?marked.Contains(item.job):item.job==j;
                 item.spine.BorderBrush=on?Paint("Link"):Brushes.Transparent;
                 item.offset.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(on?-6:0,TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation?145:0)));
             }
-            Selection(j,now);
+            if(selecting)SelectionTools(list);else Selection(j,now);
         }
         int Group(Job j)=>Category(j) switch{5=>0,2=>1,1 or 4=>2,3=>3,6=>4,_=>5};
         string[] names=[T("Videolar","Videos"),T("Belgeler","Documents"),T("Arşiv ve programlar","Archives & apps"),T("Müzik","Music"),T("Resimler","Images"),T("Diğer","Other")];
@@ -87,7 +88,13 @@ public partial class MainWindow{
             foreach(var j in group){
                 var button=Book(j,group.Key,index++,out var spine,out var offset);
                 spines.Add((j,spine,offset));
-                button.Click+=(_,_)=>Select(j);
+                button.Click+=(_,_)=>{
+                    if(!examples && !selecting && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)){
+                        selecting=true;marked.Add(list.First(x=>x.Id==chosen));PrepareSelection(list);
+                    }
+                    if(selecting && !marked.Add(j))marked.Remove(j);
+                    Select(j);
+                };
                 button.PreviewKeyDown+=(_,e)=>{
                     if(e.Key is not (Key.Left or Key.Right))return;
                     int i=rail.Children.IndexOf(button)+(e.Key==Key.Left?-1:1);
@@ -122,7 +129,7 @@ public partial class MainWindow{
         face.Children.Add(new TextBlock{Text=Path.GetFileNameWithoutExtension(j.DisplayName),TextTrimming=TextTrimming.CharacterEllipsis,FontSize=12.5,FontWeight=FontWeights.SemiBold,Width=height-45,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,TextAlignment=TextAlignment.Center,LayoutTransform=new RotateTransform(-90)});
         offset=new TranslateTransform();
         var layers=new Grid();
-        if(!j.Complete)layers.Children.Add(new Tide(j,examples));
+        if(!j.Complete){var tide=new Tide(j,examples);tides.Add(tide);layers.Children.Add(tide);}
         if(!j.Complete)face.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=Colors.Black,Opacity=.85,BlurRadius=3,ShadowDepth=1};
         layers.Children.Add(face);
         spine=new Border{Child=layers,Background=j.Complete?paint:Brushes.Transparent,BorderBrush=Brushes.Transparent,BorderThickness=new Thickness(2),CornerRadius=new CornerRadius(5,5,1,1),Width=width,Height=height,RenderTransform=offset};

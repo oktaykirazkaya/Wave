@@ -39,3 +39,6 @@ assert.equal(ctx.direct(player),stream);
 player.mediaKeys={};
 assert.equal(ctx.playerSource(player),null);
 console.log("PASS shadow player, unresolved blob, confirmed playlist and media keys");
+ctx.document.querySelectorAll=()=>[url,url+"#section","http://name:pass@example.org","javascript:void(0)","file:///a",ctx.location.href+"#here","https://example.org/a.pdf"].map(href=>({href}));
+assert.deepEqual([...ctx.pageLinks()],[url,"https://example.org/a.pdf"]);
+console.log("PASS page links, deduplication, credentials and scheme filtering");

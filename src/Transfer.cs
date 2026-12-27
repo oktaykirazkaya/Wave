@@ -32,6 +32,18 @@ public class Job
     public int Quality {get;set;} = -1;
     public string? Capture;
     public long Received;
+    internal Transfer.Body? PausedBody;
+    public int SavedVideoTenths {get;set;}=-1;
+    public bool SavedVideoEstimate {get;set;}
+    public long SavedVideoBytes {get;set;}
+    public void CloseBody(){PausedBody?.Dispose();PausedBody=null;}
+    public bool CanRenew(string address){
+        if(!Valid(address)||!Valid(Url)||Media.IsStream(address))return false;
+        if(Quality>=0)return false;
+        if(Validator==null&&Parts==1)return true; // Replay and compare the entire prefix.
+        return Validator?.StartsWith('"')==true &&
+            new Uri(Url).GetLeftPart(UriPartial.Path)==new Uri(address).GetLeftPart(UriPartial.Path);
+    }
     public readonly long[] SegmentBytes=new long[4];
     public long Previous;
     public double Speed;
@@ -51,6 +63,8 @@ public class Job
     public long Size(int i) => File.Exists(Part(i)) ? new FileInfo(Part(i)).Length : 0;
     public void ClearParts()
     {
+        CloseBody();
+        if(Quality>=0)Media.Discard(this);
         for (int i = 0; i <= 4; i++) File.Delete(Part(i));
     }
 
@@ -67,6 +81,56 @@ public class Job
 
 public class Transfer(HttpClient client)
 {
+    public const string Changed="Dosya veya aralık desteği değişti. Parçalar korundu. Ayrıntılar’dan bağlantıyı kontrol et.";
+    // A server without Range can still resume the same open stream. Keep at most
+    // one outstanding read per paused file and commit it only after resume.
+    internal sealed class Body(HttpResponseMessage response,Stream input):IDisposable {
+        readonly byte[] buffer=new byte[16384];
+        Task<int>? pending;
+        public void Dispose(){
+            response.Dispose();
+            if(pending!=null)_=pending.ContinueWith(t=>{_=t.Exception;},TaskContinuationOptions.OnlyOnFaulted);
+        }
+        public async Task CopyTo(Transfer engine,Job j,bool replay,CancellationToken ct){
+            await using var file=new FileStream(j.Part(0),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.Read,16384,true);
+            long prefix=replay?file.Length:0;
+            if(!replay)file.Position=file.Length;
+            j.Previous=j.Received=j.SegmentBytes[0]=file.Length;
+            var check=new byte[buffer.Length];
+            while(true){
+                ct.ThrowIfCancellationRequested();
+                pending??=input.ReadAsync(buffer.AsMemory()).AsTask();
+                int n;
+                try{n=await pending.WaitAsync(TimeSpan.FromSeconds(45),ct);}
+                catch(Exception ex) when(ex is IOException or TimeoutException){throw new HttpRequestException("Bağlantı kesildi.",ex);}
+                if(n==0)break;
+                await engine.Limit(j,n,ct);
+                int compare=(int)Math.Min(n,prefix);
+                if(compare>0){
+                    await file.ReadExactlyAsync(check.AsMemory(0,compare),ct);
+                    if(!check.AsSpan(0,compare).SequenceEqual(buffer.AsSpan(0,compare)))throw new IOException(Changed);
+                    prefix-=compare;
+                }
+                if(j.Total>0&&file.Position+n-compare>j.Total)throw new IOException(Changed);
+                if(n>compare){
+                    await file.WriteAsync(buffer.AsMemory(compare,n-compare),CancellationToken.None);
+                    Interlocked.Add(ref j.Received,n-compare);
+                    Interlocked.Add(ref j.SegmentBytes[0],n-compare);
+                }
+                pending=null;
+            }
+            if(prefix>0||j.Total>0&&file.Length!=j.Total)throw new HttpRequestException("Aktarım yarıda kesildi.");
+            j.Total=file.Length;
+        }
+    }
+    async Task Single(Job j,Body body,bool replay,CancellationToken ct){
+        j.PausedBody=null;
+        try{await body.CopyTo(this,j,replay,ct);}
+        catch(OperationCanceledException) when(ct.IsCancellationRequested&&!replay){
+            j.PausedBody=body;
+            throw;
+        }finally{if(j.PausedBody==null)body.Dispose();}
+    }
     public volatile int Kbps;
     readonly object gate=new();
     double next;
@@ -164,28 +228,43 @@ public class Transfer(HttpClient client)
     async Task Download(Job j, Action save, CancellationToken ct)
     {
         Directory.CreateDirectory(j.Folder);
-        using var probe = await Fetch(j,0,0,ct);
+        // The socket is positioned after the exact prefix we wrote before pause.
+        if(j.PausedBody!=null&&j.Size(0)!=j.Received)j.CloseBody();
+        if(j.PausedBody is Body held){
+            await Single(j,held,false,ct);
+            ct.ThrowIfCancellationRequested();
+            Finish(j,j.Part(0));return;
+        }
+        var probe = await Fetch(j,0,0,ct);
+        if(probe.StatusCode==HttpStatusCode.OK){
+            await FullResponse(j,probe,save,ct);return;
+        }
+        using var releaseProbe=probe;
         if (probe.StatusCode is not (HttpStatusCode.RequestedRangeNotSatisfiable or HttpStatusCode.BadRequest or HttpStatusCode.NotImplemented))
             Check(probe);
         if(await TryPlaylist(j,probe,save,ct))return;
         var range = probe.Content.Headers.ContentRange;
         var tag = Tag(probe);
-        if (probe.StatusCode == HttpStatusCode.PartialContent && range is { From:0, To:0, Length: > 1 } && tag != null)
+        bool hasParts=Enumerable.Range(0,j.Parts).Any(i=>j.Size(i)>0);
+        if (probe.StatusCode == HttpStatusCode.PartialContent && range is { From:0, To:0, Length: > 1 } && tag != null && !(hasParts&&j.Validator==null))
         {
             DownloadFolders.Prepare(j,probe);
             long length = range.Length.Value;
             int parts = length >= 4*1024*1024 ? 4 : 1;
-            if (j.Total != length || j.Validator != tag || j.Parts != parts) j.ClearParts();
+            if (j.Total != length || j.Validator != tag || j.Parts != parts){
+                if(hasParts)throw new IOException(Changed);
+                j.ClearParts();
+            }
             j.Validator = tag;
             j.Total = length;
             j.Parts = parts;
             long step = length / parts;
-            j.Received = 0;
+            long saved = 0;
             for (int i=0; i<parts; i++) {
-                if (j.Size(i) > (i==parts-1 ? length-step*i : step)) File.Delete(j.Part(i));
-                j.Received += j.SegmentBytes[i]=j.Size(i);
+                if (j.Size(i) > (i==parts-1 ? length-step*i : step)) throw new IOException(Changed);
+                saved += j.SegmentBytes[i]=j.Size(i);
             }
-            j.Previous = j.Received;
+            j.Previous = j.Received = saved;
             save();
             await Task.WhenAll(Enumerable.Range(0,parts).Select(async i => {
                 long start = step*i + j.Size(i);
@@ -200,19 +279,7 @@ public class Transfer(HttpClient client)
             }));
         }
         else {
-            using var r = probe.StatusCode == HttpStatusCode.OK ? probe : await Fetch(j,null,null,ct);
-            Check(r);
-            if (r.StatusCode != HttpStatusCode.OK) throw new IOException("Dosya yanıtı geçersiz.");
-            if(await TryPlaylist(j,r,save,ct))return;
-            DownloadFolders.Prepare(j,r);
-            j.ClearParts();
-            j.Validator=null;
-            j.Total=r.Content.Headers.ContentLength ?? 0;
-            j.Parts=1;
-            j.Received=j.Previous=0;
-            save();
-            await Copy(j,r,0,r.Content.Headers.ContentLength ?? -1,ct);
-            j.Total=j.Received;
+            await FullResponse(j,await Fetch(j,null,null,ct),save,ct);return;
         }
         if (j.Total!=j.Received) throw new IOException("Dosya boyutu doğrulanamadı.");
         if (j.Parts>1) {
@@ -224,6 +291,24 @@ public class Transfer(HttpClient client)
         }
         ct.ThrowIfCancellationRequested();
         Finish(j,j.Part(j.Parts>1?4:0));
+    }
+    async Task FullResponse(Job j,HttpResponseMessage r,Action save,CancellationToken ct){
+        try{
+            Check(r);
+            if(r.StatusCode!=HttpStatusCode.OK)throw new IOException("Dosya yanıtı geçersiz.");
+            if(await TryPlaylist(j,r,save,ct))return;
+            DownloadFolders.Prepare(j,r);
+            long length=r.Content.Headers.ContentLength??0;
+            bool replay=j.Parts>0&&Enumerable.Range(0,j.Parts).Any(i=>j.Size(i)>0);
+            if(replay&&(j.Parts!=1||j.Validator!=null||length>0&&j.Total>0&&j.Total!=length))throw new IOException(Changed);
+            if(!replay)j.ClearParts();
+            j.Validator=null;j.Total=length;j.Parts=1;
+            save();
+            var body=new Body(r,await r.Content.ReadAsStreamAsync(ct));
+            await Single(j,body,replay,ct);
+            ct.ThrowIfCancellationRequested();
+            Finish(j,j.Part(0));
+        }finally{if(j.PausedBody==null)r.Dispose();}
     }
     public static void Finish(Job j,string source){
         string original=j.Name;

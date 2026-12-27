@@ -25,6 +25,7 @@ public partial class App : Application
         }
         instance=new Mutex(true,Isolated?@"Local\"+typeof(App).Assembly.GetName().Name+"Desktop":@"Local\AkisDownloaderDesktop",out bool first);
         if(!first) {
+            if(e.Args is ["--startup"]){Shutdown();return;}
             // Pass the browser launch's foreground permission to the existing instance.
             using var self=System.Diagnostics.Process.GetCurrentProcess();
             foreach(var other in System.Diagnostics.Process.GetProcessesByName(self.ProcessName)){
@@ -42,6 +43,6 @@ public partial class App : Application
         _=Wake;
         var window=new MainWindow();
         if(Isolated){window.Title="Wave 0.6 · İndirmeler";window.InitialShelf();}
-        window.Show();
+        if(e.Args is not ["--startup"] || Isolated)window.Show();
     }
 }

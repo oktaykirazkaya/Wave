@@ -8,7 +8,11 @@ Bağlantıları topluca ekle, indirme hızını sınırla ve dosyalarını türl
 
 ![Wave’in indirme rafı ve seçili kitabın arka kapağı. Örnek veriler kullanılmıştır.](docs/wave.png)
 
-Sol menüde **İndirmeler**, **Kitaplık** veya **Araçlar** başlığına tıklayarak o bölümü daraltabilir ya da genişletebilirsin. Wave seçimini hatırlar.
+Sol menüde **İndirmeler**, **Kitaplık** veya **Araçlar** başlığına tıklayarak o bölümü daraltabilir ya da genişletebilirsin. Wave seçimini hatırlar. Ortadaki okla simge görünümüne geçince kapalı bölümler gizli kalır. **Seç** ile dosyaları toplu yönetebilirsin.
+
+Dalga üzerindeki tekneler ilerlemeyi gösterir. Tekneye tıklayınca ilgili kitap seçilir. Deniz feneri kuyruk ayarlarını açar. Tüm işler başarıyla bitince uyku veya kapatma seçilebilir. **Ayarlar** bölümünden deniz efektlerini, pano önerilerini ve Windows ile başlatmayı yönetebilirsin.
+
+Eklenti 0.4.14 ile **Sayfadaki bağlantılar** üzerinden adresleri filtreleyip seçebilirsin. **Wave’e gönder** yeni indirme penceresini açar. Eski masaüstü sürümlerinde seçilenleri kopyalayıp Wave’de Ctrl+V kullanabilirsin.
 
 Modern görünümde her dosya rafta bir kitaptır. Seçtiğin kitabın kapağı dosya türüne göre değişir. Boyutu bilinen indirmelerde su seviyesi ilerlemeyi gösterir. Kitaba tıklayarak kaynağına, konumuna ve indirme işlemlerine ulaşabilirsin. Yedi gün sonra sabitlenmemiş kitaplar Depo filtresinde de görünür. Dosyaların diskteki konumu değişmez.
 
@@ -36,9 +40,16 @@ Wave’de **Tarayıcıyı bağla** menüsünden tarayıcını seç ve **Bağlant
 
 Açık sekmeyi yenile. Bağlantılarda sağ tık menüsünü, açık PDF veya dosyada **Alt + Shift + W** kısayolunu kullan. Otomatik yakalamayı eklenti menüsünden kapatabilirsin.
 
+## İndirmeleri sürdürme
+
+- Normal dosyalarda yüzde, dosyanın tamamına göre hesaplanır. Aralık desteği varsa eksik baytlar alınır. Yoksa Wave önce açık bağlantıyı kullanır. Bağlantı kapanmışsa önceki baytları yeniden alıp diskteki kısımla karşılaştırır.
+- **Ayrıntılar → Süresi dolan bağlantıyı değiştir** ile aynı dosya yoluna ait yeni adres girilebilir. Parçalı indirmede güçlü ETag ve boyut eşleşmelidir. Doğrulama başarısız olursa eski parçalar korunur.
+- **Geçici parçaları silip baştan indir** seçeneği kayıtlı ilerlemeyi siler. Bu işlem ayrıca onay ister.
+- **Sürdür** ve **Tümünü sürdür** aynı motoru kullanır. Yayın akışı değişirse veya uzak sunucu devam etmeyi reddederse her video için kaldığı yerden indirme garantisi yoktur.
+
 ## Video ve ilerleme
 
-Wave, desteklenen YouTube videoları ve HLS/DASH yayınları için ses ve görüntüyü MKV dosyasında birleştirir. Kalite seçimi üst sınırdır. **≈** işareti tahmini ilerlemeyi gösterir. Video indirmeleri duraklatılırsa baştan başlar. Bazı YouTube kaynakları için Node.js gerekebilir.
+Wave, desteklenen YouTube videoları ve HLS/DASH yayınları için ses ve görüntüyü MKV dosyasında birleştirir. Kalite seçimi üst sınırdır. **≈** işareti tahmini ilerlemeyi gösterir. Wave 0.6.8, desteklenen kaynaklarda video parçalarını ve ilerlemeyi saklar. Sürdürürken yarım kalan son parça yeniden istenebilir. Bazı YouTube kaynakları için Node.js gerekebilir.
 
 Yalnızca indirme iznin olan içerikleri kullan. DRM korumalı yayınlar desteklenmez. Süresi dolan bağlantılar veya oturum gerektiren kaynaklar çalışmayabilir. Wave tarayıcı çerezlerini kopyalamaz. Eklenti, medya bağlantısıyla birlikte oynatıcı isteğindeki kaynak site bilgisini aktarabilir.
 

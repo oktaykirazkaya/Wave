@@ -9,13 +9,20 @@ static bool Capture(){
     using var json=JsonDocument.Parse(reader.ReadBytes(size));
     var message=json.RootElement;
     bool open=message.ValueKind==JsonValueKind.Object;
-    var url=open?message.GetProperty("open").GetString():message.GetString();
+    string[] links=null;
+    if(open&&message.TryGetProperty("links",out var batch)){
+        links=batch.EnumerateArray().Select(x=>x.GetString()).ToArray();
+        if(links.Length is 0 or >200 || links.Any(x=>string.IsNullOrEmpty(x)||x.Length>16384||x.Any(char.IsWhiteSpace)||
+            !Uri.TryCreate(x,UriKind.Absolute,out var target)||target.Scheme is not ("http" or "https")||target.UserInfo!=""))return false;
+    }
+    var url=links!=null?links[0]:open?message.GetProperty("open").GetString():message.GetString();
     if(!Uri.TryCreate(url,UriKind.Absolute,out var u)||u.Scheme is not ("https" or "http")||u.UserInfo!=""||url.Length>16384)return false;
     var root=Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Akis"));
     var tmp=Path.Combine(root.FullName,Guid.NewGuid()+(open?".tmp":".native.tmp"));
     var file=tmp+".link";
     var payload=url;
-    if(open && message.TryGetProperty("site",out var site) && site.ValueKind==JsonValueKind.Object){
+    if(links!=null)payload=JsonSerializer.Serialize(links);
+    else if(open && message.TryGetProperty("site",out var site) && site.ValueKind==JsonValueKind.Object){
         string Site(string key)=>site.TryGetProperty(key,out var value) && value.ValueKind==JsonValueKind.String &&
             Uri.TryCreate(value.GetString(),UriKind.Absolute,out var source) && source.Scheme is "http" or "https" && source.UserInfo==""
                 ?source.GetLeftPart(UriPartial.Authority):null;

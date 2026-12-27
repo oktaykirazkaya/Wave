@@ -48,6 +48,12 @@ public partial class MainWindow{
         Line(T("Konum","Location"),12,true);Line(examples?@"D:\Downloads\"+(j.Group??DownloadFolders.Classify(j.Name)):j.Folder,13);
         var updateParts=SegmentView(j,content);
         if(j.Error!=null)Line(LocalError(j.Error),12);
+        if(!examples&&!j.Complete&&j.Stop==null&&j.Received>0){
+            var saved=Bytes(j.Received);
+            Line(j.Quality>=0?T(saved+" kayıtlı · Yarım video parçası yeniden alınabilir.",saved+" saved · An unfinished fragment may be fetched again."):
+                j.Validator==null&&j.PausedBody==null?T(saved+" kayıtlı · Sunucu aralık desteklemiyor. Önceki veri tekrar okunup doğrulanacak.",saved+" saved · No range support. Earlier bytes will be fetched again for verification."):
+                T(saved+" kayıtlı · Kaldığın yerden sürdür",saved+" saved · Resume where you left off"),12);
+        }
         if(j.Scheduled!=null)Line(j.Scheduled.Value.ToString("dd MMM HH:mm"),13);
         if(j.Priority>0&&!j.Complete)Line(T("Yüksek öncelik","High priority"),12);
         if(j.Rate>0&&!j.Complete)Line(T("Hız sınırı  ","Speed limit  ")+Bytes(j.Rate*1024d)+T("/sn","/s"),12);

@@ -159,7 +159,20 @@ function scan() {
     host.style.left=x+"px";host.style.top=y+"px";
   }
 }
+function pageLinks(){
+  const links=new Set();
+  for(const a of document.querySelectorAll("a[href],area[href]")){
+    try{
+      const u=new URL(a.href);
+      u.hash="";
+      if(/^https?:$/.test(u.protocol)&&!u.username&&!u.password&&u.href.length<=16384&&u.href!==location.href.split("#")[0])
+        links.add(u.href);
+    }catch{}
+  }
+  return [...links];
+}
 (globalThis.browser ?? chrome).runtime.onMessage.addListener((msg, _, reply) => {
+  if(msg==="pageLinks" && window===top){reply(pageLinks());return;}
   if(msg?.wavePlaylist){remember(msg.wavePlaylist,true);schedule();}
   if (msg === "list" && window === top)
     reply([...new Set(videos().map(direct).filter(Boolean))]);

@@ -18,6 +18,9 @@ public partial class MainWindow : Window
         public bool SortByType {get;set;}=true;
         public NavGroup Folded {get;set;}
         public bool Retro {get;set;}
+        public bool SeaEffects {get;set;}=true;
+        public bool CompactRail {get;set;}
+        public bool DetectLinks {get;set;}
         public bool GuideSeen {get;set;}
         public bool Dark {get;set;}=true;
         public DateTime LastReview {get;set;}
@@ -62,6 +65,10 @@ public partial class MainWindow : Window
         try { data=File.Exists(file)?JsonSerializer.Deserialize<Library>(File.ReadAllText(file))! : new(); }
         catch(Exception e) { data=new();Apply();Loaded+=(_,_)=>{Notice(T("Kayıtlar yüklenemedi.","Could not load library.")+"\n"+e.Message);Close();};return; }
         Apply(); SetupTray();InitPreview();
+        Harbour.SizeChanged+=(_,_)=>UpdateSea(true);
+        SpeedGraph.IsVisibleChanged+=(_,_)=>SyncWaves();
+        StateChanged+=(_,_)=>SyncWaves();
+        clipboardSequence=GetClipboardSequenceNumber();
         Application.Current.SessionEnding+=(_,_)=>closing=true;
         Loaded+=async (_,_)=>{
             var check=Check(false);
@@ -77,6 +84,7 @@ public partial class MainWindow : Window
             j.State=j.Complete?filters[3]:j.Scheduled!=null?"Planlandı":filters[2];
             if(!j.Complete && j.Parts==4)for(int k=0;k<4;k++)j.SegmentBytes[k]=j.Size(k);
             j.Received=j.Complete?j.Total:Enumerable.Range(0,j.Parts).Sum(j.Size);
+            if(!j.Complete&&j.Quality>=0)Media.RestoreProgress(j);
         }
         Refresh();CheckSchedule();
         timer.Tick+=(_,_)=>Tick();
@@ -91,7 +99,7 @@ public partial class MainWindow : Window
             }
             closing=true; tray.Visible=false;
             timer.Stop();
-            foreach(var j in data.Jobs) j.Stop?.Cancel();
+            foreach(var j in data.Jobs){j.Stop?.Cancel();j.CloseBody();}
             e.Cancel=data.Jobs.Any(j=>j.Stop!=null);
         };
     }
@@ -104,9 +112,12 @@ public partial class MainWindow : Window
     void Plot(long now,double speed) {
         history.Enqueue((now,speed));
         while(history.Peek().time<now-60000) history.Dequeue();
-        double width=Curve.ActualWidth, height=Math.Max(0,Curve.ActualHeight-2);
+        if(!DrawWindow)return;
+        Rate.Text=Bytes(speed)+T("/sn","/s");
+        if(data.Retro)return;
+        double width=SpeedGraph.ActualWidth, height=Math.Max(0,SpeedGraph.ActualHeight-2);
         double max=history.Max(p=>p.speed);
-        Peak.Text=T("Tepe  ","Peak  ")+Bytes(max)+T("/sn","/s");
+        Peak.Text=T("60 sn tepe  ","60s peak  ")+Bytes(max)+T("/sn","/s");
         double peak=Math.Max(1,max);
         var line=new PointCollection{new Point(0,height),new Point(width*(1-(now-history.Peek().time)/60000d),height)};
         // Ease between measurements without overshooting the measured peak.
@@ -122,11 +133,10 @@ public partial class MainWindow : Window
         Curve.Opacity=history.Any(p=>p.speed>0)?1:0;
         Curve.Points=line;
         Area.Points=new PointCollection(line){new Point(width,height)};
-        Rate.Text=Bytes(speed)+T("/sn","/s");
     }
     void Tick() {
         CheckSchedule();
-        ShelfTick();
+        if(DrawWindow){ShelfTick();UpdateSea();}
         if(App.Wake.WaitOne(0))Restore();
         long now=Environment.TickCount64;
         foreach(var j in data.Jobs.Where(j=>j.Stop!=null)) {
@@ -136,8 +146,10 @@ public partial class MainWindow : Window
             j.Previous=n;
         }
         last=now;
-        foreach(var update in updates.Values) update();
-        Plot(now,data.Jobs.Sum(j=>j.Speed));
+        if(DrawWindow)foreach(var update in updates.Values)update();
+        if(graphActive)Plot(now,data.Jobs.Sum(j=>j.Speed));
+        UpdateTaskbar();
+        CheckDesktopActions();
         if(dialog || OwnedWindows.Count>0) return;
         var link=Directory.EnumerateFiles(App.Root,"*.tmp.link").FirstOrDefault();
         if(link==null) return;
@@ -145,6 +157,13 @@ public partial class MainWindow : Window
         File.Delete(link);
         Restore();
         if(Tour.IsVisible)EndGuide();
+        if(url.StartsWith('[')){
+            try{
+                if(JsonSerializer.Deserialize<string[]>(url) is {Length:>0 and <=200} batch && batch.All(Job.Valid))
+                    ShowAdd(string.Join("\n",batch.Distinct()));
+            }catch(JsonException){}
+            return;
+        }
         if(url.StartsWith('{')){
             try{
                 var source=JsonSerializer.Deserialize<PlayerLink>(url);
@@ -176,15 +195,12 @@ public partial class MainWindow : Window
         j.State=j.Complete?filters[3]:j.Error!=null?filters[4]:filters[2];
         try { Save(); } catch(IOException e) { Notice(e.Message); }
         if(closing) { if(data.Jobs.All(x=>x.Stop==null)) Close(); return; }
+        DockBoat(j);
         Pump();
+        FinishQueueJob(j);
+        SignalArrival(j);
     }
-    void PauseAll(object s,RoutedEventArgs e) {
-        foreach(var j in data.Jobs) {
-            if(j.State=="Sırada"){j.State=filters[2];Bridge.Reply(j.Capture,false);j.Capture=null;}
-            j.Stop?.Cancel();
-        }
-        Refresh();
-    }
+    void PauseAll(object s,RoutedEventArgs e)=>PauseJobs(data.Jobs);
     void ResumeAll(object s,RoutedEventArgs e) {
         foreach(var j in data.Jobs.Where(j=>!j.Complete && j.Stop==null && j.Scheduled==null)){j.State="Sırada";j.Error=null;}
         Pump();
@@ -192,7 +208,7 @@ public partial class MainWindow : Window
     void SearchChanged(object s,TextChangedEventArgs e)=>Refresh();
 
     void Refresh() {
-        if(data.Retro)ShowDownloads();
+        if(data.Retro){ShowDownloads();marked.Clear();selecting=false;}
         var jobs=examples?displayBooks:data.Jobs;
         PauseButton.IsEnabled=!examples&&data.Jobs.Any(j=>j.Stop!=null || j.State=="Sırada");
         ResumeButton.IsEnabled=!examples&&data.Jobs.Any(j=>!j.Complete && j.Stop==null && j.Scheduled==null && j.State!="Sırada");
@@ -221,6 +237,7 @@ public partial class MainWindow : Window
         ApplyFolds();
         if(focusIndex>=0 && focusIndex<Nav.Children.Count)Nav.Children[focusIndex].Focus();
         if(Tour.Visibility==Visibility.Visible)Dispatcher.InvokeAsync(PositionGuide);
+        TrackQueue();UpdateChrome();
         updates.Clear();
         var visible=jobs.Where(j=>Match(j,filter)&&MatchesPreview(j)&&(!storage||Archived(j,DateTime.Now))).ToList();
         if(data.Retro)visible=RefreshRetro(visible);
@@ -229,11 +246,12 @@ public partial class MainWindow : Window
         EmptyTitle.Text=data.Jobs.Count==0?L("İlk indirmeni başlat"):L("Dosya bulunamadı");
         EmptyTitle.Visibility=visible.Count==0?Visibility.Visible:Visibility.Collapsed;
         if(examples)Heading.Text+="  ·  "+T("Örnek","Sample");
-        Activity.Text=examples?T("Örnek animasyon","Sample animation"):data.Jobs.Any(j=>j.Stop!=null)?$"{data.Jobs.Count(j=>j.Stop!=null)} {T("dosya indiriliyor","downloading")}":L("Aktif indirme yok");
+
         Summary.Text=examples?T("Örnek dosyalar   ·   Gerçek indirme yapılmıyor","Sample files   ·   No real transfers in this demo"):$"{data.Jobs.Count(j=>j.Stop!=null)} {T("etkin","active")}    ·    {data.Jobs.Count(j=>j.State=="Sırada")} {T("sırada","queued")}    ·    {data.Jobs.Count} {T("toplam","total")}";
     }
     bool Match(Job j,int i)=>i==0 || j.State==filters[i];
     string LocalError(string message){
+        if(message==Transfer.Changed)return T(message,"File or range support changed. Parts were kept. Check the link in Details.");
         if(message.StartsWith("video-"))return message switch {
             "video-timeout"=>T("Video yanıt vermedi. Yeniden dene.","Video timed out. Try again."),
             "video-login"=>T("Video için oturum açılması gerekiyor.","This video requires sign-in."),

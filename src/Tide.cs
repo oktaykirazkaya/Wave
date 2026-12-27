@@ -8,15 +8,17 @@ sealed class Tide(Job job,bool demo=false):FrameworkElement{
     readonly DispatcherTimer timer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(40)};
     double phase,level=Math.Max(0,job.Fraction);
     bool Active=>demo||job.Stop!=null&&!job.Stop.IsCancellationRequested;
+    internal bool Animating=>timer.IsEnabled;
+    bool CanDraw=>IsVisible&&Window.GetWindow(this) is {IsVisible:true,WindowState:not WindowState.Minimized};
     public void Sync(){
-        if(!IsVisible||!Active||job.Complete){timer.Stop();InvalidateVisual();return;}
+        if(!CanDraw||!Active||job.Complete){timer.Stop();InvalidateVisual();return;}
         if(!timer.IsEnabled){
             timer.Tick-=Frame;timer.Tick+=Frame;
             timer.Start();
         }
     }
     void Frame(object? sender,EventArgs args){
-        if(!IsVisible||!Active){timer.Stop();return;}
+        if(!CanDraw||!Active){timer.Stop();return;}
         var target=job.Fraction;
         if(demo)target=(Environment.TickCount64%12000)/12000d;
         if(SystemParameters.ClientAreaAnimation){

@@ -55,6 +55,30 @@ static class Extra {
         if(timer.ElapsedMilliseconds<900)throw new Exception("Rate limit");
     }
     Console.WriteLine("PASS rate limit");
+    if(Environment.GetEnvironmentVariable("WAVE_RESUME_TEST") is string source){
+        var media=new Job{Url=source,Name="test.mkv",Folder=folder,Quality=720};
+        using var stop=new CancellationTokenSource(30000);
+        var run=Media.Run(media,0,stop.Token);
+        while(!run.IsCompleted&&media.VideoTenths<220)await Task.Delay(30);
+        stop.Cancel();
+        try{await run;throw new Exception("No video pause");}catch(OperationCanceledException){}
+        if(media.SavedVideoBytes<1||media.VideoTenths<1)throw new Exception("No saved media");
+        var fraction=media.Fraction;
+        media=System.Text.Json.JsonSerializer.Deserialize<Job>(System.Text.Json.JsonSerializer.Serialize(media))!;
+        Media.RestoreProgress(media);
+        if(media.Fraction!=fraction||media.Received!=media.SavedVideoBytes)throw new Exception("Lost video progress");
+        Console.WriteLine($"PAUSED {fraction:P1} {media.Received}");
+        using var timeout=new CancellationTokenSource(45000);
+        await Media.Run(media,0,timeout.Token);
+        if(!media.Complete||media.Total==0||media.Fraction!=1)throw new Exception("Video resume");
+        var tools=Path.Combine(AppContext.BaseDirectory,"media","ffprobe.exe");
+        using var probe=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(tools){
+            UseShellExecute=false,RedirectStandardOutput=true,ArgumentList={"-v","error","-count_frames","-select_streams","v:0","-show_entries","stream=nb_read_frames","-of","csv=p=0",media.Target}
+        })!;
+        var frames=probe.StandardOutput.ReadToEnd().Trim();
+        if(frames!="300")throw new Exception("Frame count "+frames);
+        Console.WriteLine("PASS video resumed, 300 frames");
+    }
     if(Environment.GetEnvironmentVariable("WAVE_MEDIA_TEST") is string origin){
         if(Media.IsStream(origin+"/docs/master.txt")||Media.IsStream(origin+"/hls/notes.txt"))throw new Exception("Text classified as video");
         foreach(var ext in new[]{"m3u8","mpd","opaque","txt","php"}){

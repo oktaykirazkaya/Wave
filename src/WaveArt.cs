@@ -4,6 +4,9 @@ using System.Windows.Media;
 using ShapePath=System.Windows.Shapes.Path;
 namespace Akis;
 public partial class MainWindow{
+    FrameworkElement PlainIcon(string key){
+        var icon=Symbol(key);icon.Margin=new Thickness(0);return icon;
+    }
     FrameworkElement Symbol(string key){
         string path=key switch{
             "\uE80A"=>"M3 4H9V10H3Z M14 4H20V10H14Z M3 15H9V21H3Z M14 15H20V21H14Z",
@@ -16,6 +19,9 @@ public partial class MainWindow{
             "\uE9D2"=>"M4 3V20H22 M9 15V10 M14 15V5 M19 15V8",
             "\uE8B5"=>"M4 5H12 M4 10H10 M4 15H9 M4 20H13 M17 6V17 M13 13L17 17 21 13",
             "\uE768"=>"M9 3V9L3 19Q2 21 5 21H19Q22 21 21 19L15 9V3 M7 3H17 M7 13Q10 11 13 13T18 13",
+            "pause"=>"M6 4H9V20H6Z M15 4H18V20H15Z",
+            "resume"=>"M6 4L20 12 6 20Z",
+            "select"=>"M20 12V19Q20 21 18 21H5Q3 21 3 19V6Q3 4 5 4H15 M8 11L12 15 22 4",
             "shelf"=>"M3 4H7V19H3Z M10 3H14V19H10Z M16 6L19 5 22 18 19 19Z M2 22H23",
             "archive"=>"M3 4H21V9H3Z M5 9V20H19V9 M10 13H14",
             "browser"=>"M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2 M2 12H22 M12 2C6 7 6 17 12 22C18 17 18 7 12 2",

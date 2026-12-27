@@ -12,7 +12,11 @@ Use **Settings → Open Wave guide** to explore the controls. Choose Next or Bac
 
 The first time you close the window, choose **Minimize to tray** or **Exit Wave**. Check **Remember my choice** before choosing an action to use it on future closes. Leave it unchecked to be asked again. Change this preference under **Settings → When closing the window**. **Exit** in the tray menu always quits Wave.
 
-![Wave showing the collapsed Library section and a sample video cover](wave-en.png)
+Use the sidebar arrow to switch to icons. Folded groups stay hidden. Select multiple downloads with the checkmark, click a boat to locate its file, or open the queue from the lighthouse to schedule sleep or shutdown. Settings include sea effects, optional clipboard suggestions and startup with Windows.
+
+With extension 0.4.14, open **Page links** to filter and select links. Batch transfer opens a confirmation window in Wave 0.6.8. With older versions, copy the selection and press Ctrl+V in Wave.
+
+![Wave showing the download shelf and a sample video cover](wave-en.png)
 
 ## Browser integration
 
@@ -24,7 +28,7 @@ In Wave, open **Connect browser**, select your browser and click **Enable integr
 
 Refresh the page. Use the context menu or **Alt + Shift + W** to send a file. You can turn off automatic capture in the extension menu.
 
-Supported videos can be saved as MKV. **≈** marks an estimate. Paused video transfers restart from the beginning. Some YouTube sources require Node.js. Only download content you have permission to save. DRM and authenticated streams may be unavailable.
+Supported videos can be saved as MKV. **≈** marks an estimate. Wave 0.6.8 keeps partial data for supported video sources. An incomplete fragment may be fetched again. Servers without byte ranges may require re-reading the saved prefix to verify it. Some YouTube sources require Node.js. Only download content you have permission to save. DRM and authenticated streams may be unavailable.
 
 ## Updates and privacy
 

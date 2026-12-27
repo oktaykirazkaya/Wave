@@ -101,6 +101,7 @@ public partial class MainWindow{
         header.Padding=new Thickness(11,4,12,4);
     }
     void ApplyFolds(){
+        LayoutRail();
         bool folded=false;
         foreach(var button in Nav.Children.OfType<Button>()){
             if(button.Tag is NavGroup group){
@@ -114,7 +115,11 @@ public partial class MainWindow{
         }
     }
     void PreviewNav(){
-        PlanButton.Content=T("Kuyruk ve planlama","Queue & schedule");
+        PauseButton.Content??=PlainIcon("pause");
+        ResumeButton.Content??=PlainIcon("resume");
+        PlanButton.Content??=PlainIcon("\uE823");
+        SelectBooks.Content??=PlainIcon("select");
+        PlanButton.ToolTip=T("Kuyruk ve planlama","Queue & schedule");
         try{
             var disk=new DriveInfo(Path.GetPathRoot(data.Folder)!);
             FreeSpace.Text=Bytes(disk.AvailableFreeSpace)+T(" boş alan"," free");
@@ -169,6 +174,9 @@ public partial class MainWindow{
         Label(card,T("Öncelikli dosyalar ilk boş sırayı alır. Sayıyı azaltmak devam eden işleri kesmez.","Priority jobs get the next slot. Lowering the limit does not interrupt active downloads."));
         Label(card,T("Gece indirmesi  ·  HH:mm","Night download  ·  HH:mm"));
         var night=new TextBox{Text=data.Night,Background=Paint("Panel")};card.Children.Add(night);
+        Label(card,T("Kuyruk bitince  ·  Tek seferlik","After the queue finishes  ·  Once"));
+        var power=Choices(card,[T("Hiçbir şey","Do nothing"),T("Uyku","Sleep"),T("Kapat","Shut down")],powerAction,3);
+        Label(card,T("Planlananlar dahil tüm işler başarıyla bitince 60 saniye içinde iptal edebilirsin.","After all jobs including scheduled ones succeed, you have 60 seconds to cancel."));
         var list=CardPanel(b);
         Label(list,T("Başlama sırası","Upcoming transfers"),16,"Text");
         var jobs=data.Jobs.AsEnumerable().Reverse().Where(x=>x.State=="Sırada"||x.Scheduled!=null)
@@ -176,7 +184,7 @@ public partial class MainWindow{
         if(jobs.Count==0)Label(list,T("Kuyruk boş. Yeni indirmede veya dosya ayrıntılarında saat seçebilirsin.","No queued jobs. Set a start time in New download or Details."));
         foreach(var job in jobs)Btn(list,(job.Scheduled?.ToString("dd MMM HH:mm")??T("Sırada","Queued"))+"   ·   "+job.DisplayName,()=>{win.Close();Detail(job);});
         Label(b,T("Planlama Wave açıkken çalışır. Kaçırılan işler açılışta başlar.","Keep Wave running. Missed jobs start on launch."));
-        Btn(b,T("Kaydet","Save"),()=>{if(!TimeOnly.TryParseExact(night.Text,"HH:mm",out _)){Notice(T("Saat biçimi HH:mm","Use HH:mm"));return;}data.Night=night.Text;data.Parallel=count()+1;Save();win.Close();Pump();},true);
+        Btn(b,T("Kaydet","Save"),()=>{if(!TimeOnly.TryParseExact(night.Text,"HH:mm",out _)){Notice(T("Saat biçimi HH:mm","Use HH:mm"));return;}if(!ArmPower(power()))return;data.Night=night.Text;data.Parallel=count()+1;Save();win.Close();Pump();},true);
         win.ShowDialog();
     }
     sealed record Options(Func<int> Priority,ReadOptions Read);

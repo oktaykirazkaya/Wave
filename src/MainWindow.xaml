@@ -2,68 +2,115 @@
  Title="Wave Download Manager" Width="1190" Height="810" MinWidth="890" MinHeight="655" WindowStartupLocation="CenterScreen" Background="{DynamicResource Base}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
 
 <Grid>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<DockPanel x:Name="Prompt" Grid.Row="1" Background="{DynamicResource Soft}" Visibility="Collapsed"><Button DockPanel.Dock="Right" x:Name="Dismiss" Click="DismissPrompt" Margin="6" Padding="12,5"/><Button DockPanel.Dock="Right" x:Name="AcceptLink" Click="AcceptClipboard" Margin="6" Padding="12,5"/><TextBlock x:Name="PromptText" Margin="18,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
 <Grid x:Name="Modern" Background="{DynamicResource Panel}">
  <Grid.ColumnDefinitions><ColumnDefinition x:Name="Side" Width="218"/><ColumnDefinition/></Grid.ColumnDefinitions>
- <Border Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="14,22,14,14">
+ <Border x:Name="RailFrame" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="14,22,14,14">
   <DockPanel>
    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="11,0,0,16">
     <Image Source="Wave.png" Width="39" Height="39" RenderOptions.BitmapScalingMode="HighQuality"/>
-    <TextBlock Text="Wave" FontSize="24" FontWeight="Bold" Margin="9,0,0,2" VerticalAlignment="Center"/>
+    <TextBlock x:Name="Wordmark" Text="Wave" FontSize="24" FontWeight="Bold" Margin="9,0,0,2" VerticalAlignment="Center"/>
    </StackPanel>
    <StackPanel DockPanel.Dock="Bottom">
 
     <Border Height="1" Background="{DynamicResource Line}" Margin="9,0,9,9"/>
-    <Button Click="Choose" Background="Transparent" Padding="12,11" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="FolderIcon" Width="29"/><TextBlock Text="{DynamicResource İndirme_klasörü}"/></StackPanel></Button>
+    <Button x:Name="FolderTarget" Click="Choose" Background="Transparent" Padding="12,11" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="FolderIcon" Width="19" Margin="0,0,10,0"/><TextBlock Text="{DynamicResource İndirme_klasörü}"/></StackPanel></Button>
     <TextBlock x:Name="LocationLabel" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" Margin="41,-7,4,6"/>
     <TextBlock x:Name="FreeSpace" Margin="12,5,4,7" FontSize="12" Foreground="{DynamicResource Muted}"/>
-    <Button x:Name="ConnectTarget" Click="Connect" Background="Transparent" Padding="12,9" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="BrowserIcon" Width="29"/><TextBlock Text="{DynamicResource Tarayıcıyı_bağla}"/></StackPanel></Button>
-    <Button x:Name="SettingsTarget" Click="Settings" Background="Transparent" Padding="12,11" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="SettingsIcon" Width="29"/><TextBlock Text="{DynamicResource Settings}"/></StackPanel></Button>
+    <Button x:Name="ConnectTarget" Click="Connect" Background="Transparent" Padding="12,9" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="BrowserIcon" Width="19" Margin="0,0,10,0"/><TextBlock Text="{DynamicResource Tarayıcıyı_bağla}"/></StackPanel></Button>
+    <Button x:Name="SettingsTarget" Click="Settings" Background="Transparent" Padding="12,11" HorizontalContentAlignment="Left" Foreground="{DynamicResource RailText}" FontWeight="Normal"><StackPanel Orientation="Horizontal"><Grid x:Name="SettingsIcon" Width="19" Margin="0,0,10,0"/><TextBlock Text="{DynamicResource Settings}"/></StackPanel></Button>
    </StackPanel>
    <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Nav"/></ScrollViewer>
   </DockPanel>
  </Border>
+ <Button x:Name="RailToggle" Panel.ZIndex="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-10,0" Width="21" Height="44" Padding="0" FontFamily="Segoe MDL2 Assets" FontSize="11" Opacity=".7" Background="{DynamicResource Soft}" Foreground="{DynamicResource Muted}" Click="ToggleRail"/>
  <Grid x:Name="DownloadPage" Grid.Column="1" Margin="26,18,26,14">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel>
-   <Button DockPanel.Dock="Right" Background="{DynamicResource Accent}" Foreground="White" Content="{DynamicResource ＋___Yeni_indirme}" x:Name="AddTarget" Click="Add" Padding="17,10"/>
-   <Button x:Name="PlanButton" Click="Plans" DockPanel.Dock="Right" Background="{DynamicResource Soft}" Foreground="{DynamicResource Link}" Padding="14,10" Margin="0,0,10,0"/>
-   <TextBlock x:Name="Heading" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center"/>
-  </DockPanel>
-  <Border x:Name="SpeedTarget" Grid.Row="1" Background="{DynamicResource Hero}" CornerRadius="11" Margin="0,13,0,0" Padding="16,8">
-   <Grid Height="55">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="206"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <Grid><Path Width="34" Height="23" HorizontalAlignment="Left" Stretch="Uniform" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,7 C9,-5 16,19 32,4 M1,14 C9,2 16,26 32,11 M1,21 C9,9 16,33 32,18"><Path.Stroke><LinearGradientBrush><GradientStop Color="#3FF2D0"/><GradientStop Offset="1" Color="#759BFF"/></LinearGradientBrush></Path.Stroke></Path><StackPanel Margin="46,0,0,0" VerticalAlignment="Center" ToolTip="{DynamicResource Toplam_indirme_hızı}">
-     <TextBlock x:Name="Rate" Text="0 B/sn" FontWeight="SemiBold" Foreground="White" FontSize="23" Margin="0,0,0,1"/>
-     <TextBlock x:Name="Activity" Foreground="{DynamicResource Signal}" FontSize="13"/>
-    </StackPanel></Grid>
-    <Grid Grid.Column="1">
-     <TextBlock x:Name="Peak" Foreground="{DynamicResource Signal}" FontSize="12"/>
-     <TextBlock Text="{DynamicResource Son_60_saniye}" HorizontalAlignment="Right" Foreground="#E8FFFFFF" FontSize="12"/>
-     <Grid Margin="0,20,0,1" ClipToBounds="True">
-      <Border BorderThickness="0,1" BorderBrush="#36FFFFFF"/>
-      <Border Height="1" Background="#36FFFFFF"/>
-      <Polygon x:Name="Area" Opacity=".42"><Polygon.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="{Binding Stroke.Color,ElementName=Curve}" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Polygon.Fill></Polygon>
-      <Polyline x:Name="Curve" Stroke="#69DFF4" StrokeThickness="2" StrokeLineJoin="Round"/>
-     </Grid>
-    </Grid>
-   </Grid>
-  </Border>
-  <DockPanel x:Name="QueueTools" Grid.Row="2" Margin="0,12,0,9" Height="36">
-   <Button x:Name="ResumeButton" Content="{DynamicResource Tümünü_sürdür}" Click="ResumeAll" DockPanel.Dock="Right" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="13,0" Margin="8,0,0,0" FontSize="13"/>
-   <Button x:Name="PauseButton" Content="{DynamicResource Tümünü_duraklat}" Click="PauseAll" DockPanel.Dock="Right" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="13,0" Margin="10,0,0,0" FontSize="13"/>
-   <Grid><Border MaxWidth="350" HorizontalAlignment="Left" Width="{Binding ActualWidth,RelativeSource={RelativeSource AncestorType=Grid}}" Background="{DynamicResource Base}" CornerRadius="6">
+  <Grid x:Name="QueueTools" Height="36" Margin="0,0,0,12">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="Heading" FontSize="23" MaxWidth="194" Margin="0,0,12,0" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" VerticalAlignment="Center"/>
+   <Grid Grid.Column="1">
+    <Border MaxWidth="270" HorizontalAlignment="Right" Width="{Binding ActualWidth,RelativeSource={RelativeSource AncestorType=Grid}}" Background="{DynamicResource Base}" CornerRadius="7" Height="34">
     <DockPanel Margin="12,0,0,0">
      <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
      <Grid><TextBlock x:Name="Hint" Text="{DynamicResource Dosya_ara}" Foreground="{DynamicResource Muted}" Margin="10,0" VerticalAlignment="Center"/><TextBox x:Name="Search" TextChanged="SearchChanged" Padding="10,0" AutomationProperties.Name="{DynamicResource Dosya_ara}"/></Grid>
     </DockPanel>
-   </Border></Grid>
-  </DockPanel>
-  <Border Grid.Row="5" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="0,13,0,0">
-   <DockPanel TextElement.Foreground="{DynamicResource Muted}" TextElement.FontSize="13">
-    <TextBlock x:Name="Results" DockPanel.Dock="Right"/>
-    <TextBlock x:Name="Summary"/>
+    </Border>
+   </Grid>
+   <StackPanel Orientation="Horizontal" Grid.Column="2">
+    <StackPanel.Resources>
+     <Style x:Key="QuickAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="35"/><Setter Property="Height" Value="35"/>
+      <Setter Property="Margin" Value="8,0,0,0"/><Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}"/>
+      <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+     </Style>
+    </StackPanel.Resources>
+    <Button x:Name="PauseButton" Click="PauseAll" ToolTip="{DynamicResource Tümünü_duraklat}" Style="{StaticResource QuickAction}"/>
+    <Button x:Name="ResumeButton" Click="ResumeAll" ToolTip="{DynamicResource Tümünü_sürdür}" Style="{StaticResource QuickAction}"/>
+    <Button x:Name="PlanButton" Click="Plans" Style="{StaticResource QuickAction}"/>
+    <Button x:Name="SelectBooks" Click="ToggleSelection" Style="{StaticResource QuickAction}"/>
+    <Button Background="{DynamicResource Accent}" Foreground="White" Content="{DynamicResource ＋___Yeni_indirme}" x:Name="AddTarget" Click="Add" Padding="12,0" Margin="9,0,0,0"/>
+   </StackPanel>
+  </Grid>
+  <Grid x:Name="SpeedTarget" Grid.Row="5" Margin="-26,0,-26,-14" ClipToBounds="True">
+   <Grid x:Name="SpeedGraph" VerticalAlignment="Bottom" Height="30" ClipToBounds="True">
+    <Rectangle x:Name="FarSea" Opacity=".32">
+     <Rectangle.Fill>
+      <DrawingBrush TileMode="Tile" Viewport="0,0,.25,1" Stretch="Fill">
+       <DrawingBrush.RelativeTransform><TranslateTransform x:Name="Flow"/></DrawingBrush.RelativeTransform>
+       <DrawingBrush.Drawing><GeometryDrawing Brush="#28BCD4" Geometry="M0,12 Q25,-6 50,12 T100,12 L100,34 L0,34 Z"/></DrawingBrush.Drawing>
+      </DrawingBrush>
+     </Rectangle.Fill>
+    </Rectangle>
+    <Rectangle x:Name="NearSea" Opacity=".58">
+     <Rectangle.Fill>
+      <DrawingBrush TileMode="Tile" Viewport="0,0,.333333,1" Viewbox="0,0,100,36" ViewboxUnits="Absolute">
+       <DrawingBrush.RelativeTransform><TranslateTransform x:Name="Undertow"/></DrawingBrush.RelativeTransform>
+       <DrawingBrush.Drawing><GeometryDrawing Brush="#3975DE" Geometry="M0,22 Q25,39 50,22 T100,22 L100,36 L0,36 Z"/></DrawingBrush.Drawing>
+      </DrawingBrush>
+     </Rectangle.Fill>
+    </Rectangle>
+    <Polygon x:Name="Area" Fill="{DynamicResource Link}" Opacity=".22"/>
+    <Polyline x:Name="Curve" Stroke="{DynamicResource Link}" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+   </Grid>
+   <Canvas x:Name="Harbour" ClipToBounds="True">
+    <Canvas x:Name="Fleet"/>
+    <Canvas x:Name="NightSky" IsHitTestVisible="False" Canvas.Right="59" Canvas.Top="1" Width="26" Height="22">
+     <Path Fill="{DynamicResource Muted}" Data="M10,1 A8,8 0 1 0 17,12 A8,8 0 0 1 10,1"/>
+     <Canvas x:Name="NightClock" Canvas.Left="10" Canvas.Top="8">
+      <Ellipse Width="13" Height="13" Stroke="{DynamicResource Link}" Fill="{DynamicResource Panel}" StrokeThickness="1.3"/>
+      <Path Stroke="{DynamicResource Link}" StrokeThickness="1.2" Data="M6.5,3 L6.5,6.5 9.5,8"/>
+     </Canvas>
+    </Canvas>
+    <Button x:Name="Beacon" Width="50" Height="46" Canvas.Right="6" Canvas.Bottom="1" Background="Transparent" Padding="0" Click="Plans">
+     <Viewbox Stretch="Uniform">
+      <Canvas Width="48" Height="46">
+       <Path x:Name="Beam" Data="M23,10 L-50,5 L-50,23 Z" RenderTransformOrigin="0,0">
+        <Path.RenderTransform><RotateTransform x:Name="Sweep" CenterX="23" CenterY="10"/></Path.RenderTransform>
+        <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFE799"/><GradientStop Offset="1" Color="#CCFFDF8B"/></LinearGradientBrush></Path.Fill>
+       </Path>
+       <Path Fill="#385071" Data="M1,45 L8,39 16,38 19,35 32,35 37,39 43,40 48,45Z"/>
+       <Path Fill="#FAF3DD" Stroke="#354865" StrokeThickness=".9" Data="M19,14 H29 L32,37 H16Z"/>
+       <Path Fill="#DF685B" Data="M18.4,20 H29.6 L30.4,26 H17.6Z M17,31 H31 L31.6,36 H16.4Z"/>
+       <Path Fill="#3F5170" Data="M22,37 V33 A2,2 0 0 1 26,33 V37Z M19,6 H29 V14 H19Z"/>
+       <Path Fill="#E47462" Data="M16,6 L24,1 L32,6Z"/>
+       <Path Fill="{DynamicResource Muted}" Data="M15,13 H33 V15 H15 Z"/>
+       <Rectangle x:Name="Lamp" Width="7" Height="5" Canvas.Left="20.5" Canvas.Top="7" RadiusX="1" RadiusY="1"/>
+      </Canvas>
+     </Viewbox>
+    </Button>
+   </Canvas>
+   <DockPanel x:Name="SeaLabels" IsHitTestVisible="False" VerticalAlignment="Top" Margin="26,0" TextElement.Foreground="{DynamicResource Muted}" TextElement.FontSize="13">
+    <TextBlock x:Name="Peak" DockPanel.Dock="Right" ToolTip="{DynamicResource Son_60_saniye}"/>
+    <TextBlock x:Name="Results" DockPanel.Dock="Right" Margin="0,0,12,0"/>
+    <TextBlock x:Name="Rate" FontWeight="SemiBold" Foreground="{DynamicResource Text}" Margin="0,0,14,0"/>
+    <TextBlock x:Name="Summary" TextTrimming="CharacterEllipsis"/>
    </DockPanel>
-  </Border>
+  </Grid>
   <Grid Grid.Row="4" x:Name="ShelfPage" Margin="0,0,0,10">
   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="0.48*" MinWidth="246" MaxWidth="336"/></Grid.ColumnDefinitions>
   <Grid>
@@ -99,7 +146,7 @@
   </DockPanel>
   <TextBlock DockPanel.Dock="Bottom" x:Name="RetroDetail" Margin="10,5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/>
   <Grid>
-   <DataGrid x:Name="Table" HeadersVisibility="Column" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" SelectionUnit="FullRow" RowHeight="25" ColumnHeaderHeight="30" BorderThickness="0,1" BorderBrush="{DynamicResource Line}" RowBackground="{DynamicResource Panel}" AlternatingRowBackground="{DynamicResource Base}" Background="{DynamicResource Panel}" Foreground="{DynamicResource Text}" HorizontalGridLinesBrush="{DynamicResource Line}" VerticalGridLinesBrush="{DynamicResource Line}">
+   <DataGrid x:Name="Table" HeadersVisibility="Column" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Extended" SelectionUnit="FullRow" RowHeight="25" ColumnHeaderHeight="30" BorderThickness="0,1" BorderBrush="{DynamicResource Line}" RowBackground="{DynamicResource Panel}" AlternatingRowBackground="{DynamicResource Base}" Background="{DynamicResource Panel}" Foreground="{DynamicResource Text}" HorizontalGridLinesBrush="{DynamicResource Line}" VerticalGridLinesBrush="{DynamicResource Line}">
     <DataGrid.Resources>
      <Style TargetType="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/>
@@ -117,6 +164,6 @@
   </Grid>
  </DockPanel>
 </DockPanel>
-<Canvas x:Name="Tour" Visibility="Collapsed" Background="Transparent" KeyboardNavigation.TabNavigation="Cycle" ClipToBounds="True"/>
+<Canvas Grid.RowSpan="2" x:Name="Tour" Visibility="Collapsed" Background="Transparent" KeyboardNavigation.TabNavigation="Cycle" ClipToBounds="True"/>
 </Grid></Window>
 

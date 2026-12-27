@@ -61,27 +61,35 @@ public partial class MainWindow{
             win.ShowDialog();return;
         }
         if(j.Stop!=null){
-            Label(b,T("Hız ve önceliği değiştirmek için önce duraklat. Video aktarımları baştan başlar.","Pause before changing speed and priority. Video transfers restart from the beginning."));
+            Label(b,T("Hız ve önceliği değiştirmek için önce duraklat.","Pause before changing speed and priority."));
             Btn(b,L("Duraklat"),()=>{j.Stop?.Cancel();win.Close();},true);
         }else{
             var options=PlanFields(b,j);
             var replace=Toggle(b,T("Süresi dolan bağlantıyı değiştir","Replace expired link"),false);
             var url=new TextBox{TextWrapping=TextWrapping.Wrap,MaxHeight=86,Visibility=Visibility.Collapsed,Background=Paint("Base")};
             b.Children.Add(url);
+            var restart=Toggle(b,T("Geçici parçaları silip baştan indir","Discard partial data and start over"),false);
+            restart.Visibility=j.Parts>0||j.SavedVideoBytes>0?Visibility.Visible:Visibility.Collapsed;
             replace.Click+=(_,_)=>url.Visibility=replace.IsChecked==true?Visibility.Visible:Visibility.Collapsed;
             Btn(b,T("Değişiklikleri kaydet","Save changes"),()=>{
                 if(!data.Jobs.Contains(j)||j.Stop!=null||j.Complete){win.Close();return;}
                 if(!options.Read(out var at,out var rate))return;
-                if(replace.IsChecked==true){
-                    var address=url.Text.Trim();
-                    if(!Job.Valid(address)){Notice(T("Geçersiz bağlantı","Invalid link"));return;}
-                    if(j.Parts>0){
-                        if(!Confirm(T("Baştan indir","Restart download"),T("Yeni bağlantı kullanıldığında bu işin geçici parçaları silinir.","Replacing this link discards the partial data for this job.")))return;
-                        if(j.Stop!=null||j.Complete){win.Close();return;}
-                        j.ClearParts();
+                var address=replace.IsChecked==true?url.Text.Trim():j.Url;
+                if(!Job.Valid(address)){Notice(T("Geçersiz bağlantı","Invalid link"));return;}
+                if(restart.IsChecked==true){
+                    if(!Confirm(T("Baştan indir","Restart download"),T("Kaydedilen parçalar silinecek. Bu işlem geri alınamaz.","Saved parts will be permanently deleted.")))return;
+                    if(!data.Jobs.Contains(j)||j.Stop!=null||j.Complete){win.Close();return;}
+                    j.ClearParts();Array.Clear(j.SegmentBytes);
+                    j.Parts=0;j.Received=j.Total=j.Previous=0;j.Validator=null;j.VideoTenths=-1;
+                }
+                if(address!=j.Url){
+                    if((j.Parts>0||j.SavedVideoBytes>0)&&!j.CanRenew(address)){
+                        Notice(T("Bu adreste dosyanın aynı olduğu doğrulanamıyor. Parçalar korundu. Yeni bir indirme ekleyebilir veya baştan indirmeyi seçebilirsin.","Cannot verify this replacement. Saved parts are intact. Add a separate download or choose to start over."));
+                        return;
                     }
-                    j.Parts=0;j.Received=j.Total=0;j.Validator=null;j.Url=address;j.Origin=j.Referer=null;j.VideoTenths=-1;
+                    j.CloseBody();j.Url=address;j.Origin=j.Referer=null;
                     if(Media.IsStream(address)){j.Quality=Math.Max(0,j.Quality);j.Name=Path.ChangeExtension(j.Name,".mkv");}
+                    else j.Quality=-1;
                 }
                 j.Priority=options.Priority();j.Rate=rate;j.Scheduled=at;j.Error=null;
                 j.State=at!=null?"Planlandı":j.State=="Sırada"?"Sırada":filters[2];

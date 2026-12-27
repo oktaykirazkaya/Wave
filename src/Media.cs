@@ -52,22 +52,41 @@ static class Media {
         if(Path.GetExtension(path) is ".m3u8" or ".mpd")return true;
         return path.Contains("/hls/") && Path.GetFileName(path) is "master.txt" or "playlist.txt" or "index.txt";
     }
+    static string Staging(Job j){
+        if(!Guid.TryParseExact(j.Id,"N",out _))throw new IOException("Invalid job ID");
+        return Path.Combine(j.Folder,".wave-"+j.Id);
+    }
+    public static void Discard(Job j){
+        var dir=new DirectoryInfo(Staging(j));
+        if(dir.Exists&&!dir.Attributes.HasFlag(FileAttributes.ReparsePoint)){
+            foreach(var file in dir.GetFiles("video.*"))file.Delete();
+            if(!dir.EnumerateFileSystemInfos().Any())dir.Delete();
+        }
+        j.SavedVideoBytes=0;j.SavedVideoTenths=-1;j.SavedVideoEstimate=false;
+    }
+    public static void RestoreProgress(Job j){
+        if(j.SavedVideoBytes<=0||!Directory.Exists(Staging(j)))return;
+        if(!Directory.EnumerateFiles(Staging(j),"video.*").Any())return;
+        j.Received=j.Previous=j.SavedVideoBytes;
+        j.VideoTenths=j.SavedVideoTenths;j.VideoEstimate=j.SavedVideoEstimate;
+    }
     public static async Task Run(Job j,int limit,CancellationToken ct){
         DownloadFolders.Prepare(j);
         var tools=Path.Combine(AppContext.BaseDirectory,"media");
-        var staging=Directory.CreateDirectory(Path.Combine(j.Folder,".wave-"+j.Id));
+        var staging=Directory.CreateDirectory(Staging(j));
+        if(staging.Attributes.HasFlag(FileAttributes.ReparsePoint))throw new IOException("video-error");
         var info=new ProcessStartInfo(Path.Combine(tools,"yt-dlp.exe")){
             UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=staging.FullName,
             RedirectStandardOutput=true,RedirectStandardError=true
         };
         string cap=j.Quality>0?$"[height<=?{j.Quality}]":"";
-        string[] args=["--ignore-config","--no-plugin-dirs","--no-playlist","--no-part",
+        string[] args=["--ignore-config","--no-plugin-dirs","--no-playlist","--part","--hls-prefer-native",
             "--no-simulate","--print","before_dl:plan|%(requested_formats.1.format_id)s|%(requested_formats.0.filesize,requested_formats.0.filesize_approx)s|%(requested_formats.1.filesize,requested_formats.1.filesize_approx)s",
             "--progress","--progress-template","download:wave|%(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.fragment_index)s|%(progress.fragment_count)s",
             "--socket-timeout","15","--retries","2","--extractor-retries","2","--newline",
-            "--no-continue","--abort-on-unavailable-fragments","--ffmpeg-location",tools,
+            "--continue","--abort-on-unavailable-fragments","--ffmpeg-location",tools,
             "--merge-output-format","mkv","--remux-video","mkv","-f",$"bv{cap}+ba/b{cap}",
-            "-o","video.%(ext)s"];
+            "--restrict-filenames","-o","video.%(format_id)s.%(ext)s"];
         foreach(var a in args)info.ArgumentList.Add(a);
         if(limit>0){info.ArgumentList.Add("--limit-rate");info.ArgumentList.Add(limit+"K");}
         var youtube=YouTubeId(j.Url);
@@ -102,7 +121,9 @@ static class Media {
         };
         try{
             ct.ThrowIfCancellationRequested();
-            j.VideoSeconds=0;j.Received=j.Previous=0;j.VideoTenths=-1;j.ProcessingVideo=j.VideoEstimate=false;
+            j.VideoSeconds=0;j.ProcessingVideo=false;
+            if(j.SavedVideoBytes>0)RestoreProgress(j);
+            else{j.Received=j.Previous=0;j.VideoTenths=-1;j.VideoEstimate=false;}
             var elapsed=Stopwatch.StartNew();
             long changed=0,previous=0;
             p.Start();p.BeginOutputReadLine();p.BeginErrorReadLine();
@@ -124,13 +145,20 @@ static class Media {
             }
             await p.WaitForExitAsync();
             ct.ThrowIfCancellationRequested();
-            var output=new FileInfo(Path.Combine(staging.FullName,"video.mkv"));
-            if(p.ExitCode!=0||!output.Exists||output.Length==0)throw new IOException(failure);
+            var outputs=staging.GetFiles("video.*.mkv").Where(f=>!f.Name.EndsWith(".temp.mkv",StringComparison.OrdinalIgnoreCase)).ToArray();
+            if(p.ExitCode!=0||outputs.Length!=1||outputs[0].Length==0)throw new IOException(failure);
+            var output=outputs[0];
             j.Total=j.Received=output.Length;
             Transfer.Finish(j,output.FullName);
         } finally {
-            foreach(var f in staging.GetFiles("video.*"))try{f.Delete();}catch(IOException){}
-            try{staging.Delete();}catch(IOException){}
+            if(!j.Complete){
+                // Keep yt-dlp's .part, fragment index and completed tracks as a unit.
+                long saved=staging.GetFiles("video.*").Where(f=>!f.Name.Contains(".temp.")&&!f.Name.EndsWith(".ytdl")&&!f.Name.Contains(".part-Frag")).Sum(f=>f.Length);
+                j.SavedVideoBytes=j.Received=saved;
+                j.SavedVideoTenths=j.VideoTenths=saved>0?j.VideoTenths:-1;
+                j.SavedVideoEstimate=j.VideoEstimate;
+                j.ProcessingVideo=false;
+            }
         }
     }
 }

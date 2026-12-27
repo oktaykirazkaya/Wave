@@ -194,6 +194,7 @@ public partial class MainWindow
         Label(look,T("Görünüm","Layout"));
         var layout=Choices(look,["Modern","Retro"],data.Retro?1:0,2);
         var dark=Toggle(look,T("Karanlık tema","Dark mode"),data.Dark);
+        var sea=Toggle(look,T("Deniz efektleri","Sea effects"),data.SeaEffects);
         Label(look,T("Renk paleti","Colour palette"));
         var colors=new System.Windows.Controls.Primitives.UniformGrid{Columns=4};
         look.Children.Add(colors);
@@ -219,6 +220,9 @@ public partial class MainWindow
         var closeAction=Choices(prefs,[T("Her seferinde sor","Always ask"),T("Tepsiye küçült","Minimize to tray"),T("Wave’den çık","Exit Wave")],data.CloseAction is 1 or 2?data.CloseAction:0,3);
         Label(prefs,T("Hız sınırı (KB/sn)  ·  0 sınırsız","Speed limit (KB/s)  ·  0 unlimited"));
         var limit=new TextBox{Text=data.Limit.ToString(),Background=Paint("Panel")};prefs.Children.Add(limit);
+        var startup=Toggle(prefs,T("Windows ile başlat","Start with Windows"),StartsWithWindows());
+        startup.IsEnabled=!App.Isolated;
+        var detect=Toggle(prefs,T("Panodaki bağlantıları öner","Suggest clipboard links"),data.DetectLinks);
         var releases=CardPanel(right);
         Label(releases,"Wave   ·   "+Release.Current,15,"Text");
         var auto=Toggle(releases,T("Otomatik güncelleme","Automatic updates"),data.Auto);
@@ -235,7 +239,16 @@ public partial class MainWindow
         var error=Label(b,"",13,"Error");error.Visibility=Visibility.Collapsed;
         var saveButton=Btn(actions,T("Kaydet","Save"),()=>{
             if(!int.TryParse(limit.Text,out int rate)||rate<0){error.Visibility=Visibility.Visible;error.Text=T("Geçerli bir sayı gir.","Enter a valid number.");return;}
-            data.Retro=layout()==1;data.English=lang()==1;data.Dark=dark.IsChecked==true;data.Pack=pack;
+            if(!App.Isolated && startup.IsChecked!=StartsWithWindows()){
+                try{SetStartup(startup.IsChecked==true);}
+                catch(Exception ex){Notice(ex.Message);return;}
+            }
+            if(data.DetectLinks!=detect.IsChecked){
+                data.DetectLinks=detect.IsChecked==true;
+                clipboardSequence=GetClipboardSequenceNumber();
+                pendingLink=null;
+            }
+            data.Retro=layout()==1;data.English=lang()==1;data.Dark=dark.IsChecked==true;data.SeaEffects=sea.IsChecked==true;data.Pack=pack;
             data.SortByType=sort.IsChecked==true;
             data.Limit=rate;data.Auto=auto.IsChecked==true;data.Notify=notify.IsChecked==true;data.Tray=minimize.IsChecked==true;data.CloseAction=closeAction();
             Save();saved=true;Apply();Refresh();w.Close();
