@@ -98,21 +98,6 @@ dialog img{max-height:89dvh;max-width:95vw;height:auto;width:auto}
 @media(max-width:370px){.pips button,.deck-controls button{width:40px}.pips button:before{width:25px}}
 @media(max-width:900px),(pointer:coarse){.water i:nth-of-type(n+5){display:none}}
 @media(prefers-reduced-motion:no-preference){.stage:not(.stop) .water,.stage:not(.stop) .meters b{transition:transform .5s linear}}
-@media (prefers-reduced-motion:no-preference){
-  :root{--lift:42px}
-  @media(max-width:760px){:root{--lift:28px}}
-  @keyframes wave-in{
-    from{opacity:.16;translate:0 var(--lift)}
-    to{opacity:1;translate:0 0}
-  }
-  .rise{animation:wave-in 780ms cubic-bezier(.19,.78,.32,1) backwards}
-  .spec.rise:nth-child(2){animation-delay:90ms}
-  .spec.rise:nth-child(3){animation-delay:180ms}
-  .stage{animation:shelf-arrival 850ms cubic-bezier(.2,.72,.28,1) backwards}
-  @keyframes shelf-arrival{from{opacity:.3;translate:0 32px;scale:.96}to{opacity:1;translate:0 0;scale:1}}
-  .hero .lines{width:116%;left:-8%;transition:translate 220ms ease-out}
-  .hero .stage{transition:transform 240ms ease-out}
-}
 </style></head><body><div id="site"></div><script>
 const $=s=>document.querySelector(s),root=document.documentElement,repo='https://github.com/oktaykirazkaya/Wave',images=["screens/0.6.6/shelf-tr.png","screens/0.6.6/shelf-en.png","screens/0.6.6/retro-tr.png","screens/0.6.6/retro-en.png","screens/0.6.6/settings-tr.png","screens/0.6.6/settings-en.png","screens/0.6.6/download-tr.png","screens/0.6.6/download-en.png"];
 let en=false,day=true,slide=0,tab=0,current=2,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -202,41 +187,8 @@ ${captions().map((name,i)=>'<img class="screen" width="2248" height="1530" alt="
 ['Wave nasıl güncellenir?','How do I update Wave?','Ayarlar’dan Güncellemeleri kontrol et’i seç. İstersen açılışta otomatik güncellemeyi de etkinleştirebilirsin.','Select Check for updates in Settings, or enable automatic updates on startup.']].map(q=>'<details><summary>'+q[+en]+'</summary><p>'+q[2+Number(en)]+'</p></details>').join('')}</div></section>
 </main><footer class="wrap">Wave Download Manager<a href="${repo}/releases">${t('Sürümler','Releases')}</a><a href="${repo}/issues">${t('Sorun bildir','Report an issue')}</a><a href="${repo}/blob/main/LICENSE">MIT ↗</a><a href="https://buymeacoffee.com/oktaykirazkaya">${t('Destek ol','Support Wave')} ↗</a><a href="/privacy/#${t('tr','en')}">${t('Gizlilik','Privacy')}</a></footer>`;
 showRelease();
-theme(false);browser(tab);watchDemo();choose(current);initGallery();watchSections()}
+theme(false);browser(tab);watchDemo();choose(current);initGallery()}
 function theme(change=true){if(change)day=!day;root.classList.toggle('day',day);$('#theme').innerHTML=icon(day?'moon':'sun');$('#theme').ariaLabel=day?t('Koyu tema','Dark mode'):t('Açık tema','Light mode');$('meta[name="theme-color"]').content=day?'#ffffff':'#060c18'}
-let sections,heroFrame=0;
-function moveHero(){
-  if(heroFrame || motion.matches)return;
-  heroFrame=requestAnimationFrame(()=>{
-    heroFrame=0;
-    if(motion.matches)return;
-    const hero=$('.hero');
-    const progress=Math.max(0,Math.min(1,scrollY/Math.max(1,hero.offsetHeight*.72)));
-    const mobile=innerWidth<=900;
-    hero.querySelector('.lines').style.translate=(progress*6)+'% '+(-progress*9)+'%';
-    hero.querySelector('.stage').style.transform='translateY('+(progress*(mobile?26:62))+'px) rotate('+(-progress*1.8)+'deg)';
-  });
-}
-window.addEventListener('scroll',moveHero,{passive:true});
-function watchSections(){
-  sections?.disconnect();
-  if(motion.matches){
-    $('.lines').style.translate='';
-    $('.stage').style.transform='';
-    return;
-  }
-  moveHero();
-  if(!('IntersectionObserver' in window))return;
-  sections=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      if(entry.isIntersecting)entry.target.classList.add('rise');
-      else if(entry.boundingClientRect.top>0)entry.target.classList.remove('rise');
-    }
-  },{rootMargin:'0px 0px -64px 0px'});
-  document.querySelectorAll('.showhead,.gallery,.spec,#browser>*,#faq>h2,#faq details')
-    .forEach(el=>sections.observe(el));
-}
-motion.addEventListener('change',watchSections);
 function initGallery(){
  observer?.disconnect();inView=false;
  observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;syncCycle()},{threshold:0.3});
