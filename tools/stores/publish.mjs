@@ -50,7 +50,10 @@ async function firefox(){
   await poll(async()=>{
     const result=await amo('upload/'+uuid+'/?full_check=true');
     if(!result.processed) return false;
-    if(!result.valid||result.version!==version) throw Error('AMO validation failed or duplicate version');
+    if(!result.valid||result.version!==version){
+      const reasons=result.validation?.messages?.filter(m=>m.type!=='warning').map(m=>[m.id,m.message]).slice(0,4);
+      throw Error('AMO validation: '+JSON.stringify({valid:result.valid,version:result.version,reasons}));
+    }
     return true;
   });
   const form=new FormData();
