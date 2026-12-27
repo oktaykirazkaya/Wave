@@ -43,12 +43,18 @@ async function firefox(){
     headers:{Authorization:'JWT '+token()},method:body?'POST':'GET',body
   })).json();
   if(current((await amo(addon)).current_version.version)) return false;
+  const existing=await fetch(api+addon+'versions/'+version+'/',{
+    headers:{Authorization:'JWT '+token()},redirect:'error',signal:AbortSignal.timeout(30000)
+  });
+  if(existing.ok) throw Error('Version already registered. Check the AMO review queue.');
+  if(existing.status!==404) throw Error('AMO version lookup HTTP '+existing.status);
   const upload=new FormData();
   upload.set('channel','listed');
   upload.set('upload',new Blob([zip('firefox')],{type:'application/zip'}),'wave.zip');
   const uuid=id((await amo('upload/',upload)).uuid);
   await poll(async()=>{
-    const result=await amo('upload/'+uuid+'/?full_check=true');
+    // full_check tests new add-on IDs and rejects our existing listing.
+    const result=await amo('upload/'+uuid+'/');
     if(!result.processed) return false;
     if(!result.valid||result.version!==version){
       const reasons=result.validation?.messages?.filter(m=>m.type!=='warning').map(m=>[m.id,m.message]).slice(0,4);

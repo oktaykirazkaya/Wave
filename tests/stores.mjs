@@ -15,6 +15,7 @@ for(const store of ['firefox','edge']){
         return new Response(null,{status:202,headers:{location:'op-1'}});
       }
       assert.match(req.headers.Authorization,/^JWT /);
+      if(url.endsWith('/versions/'+version+'/')) return new Response(null,{status:404});
       if(url.endsWith('/upload/')) return Response.json({uuid:'abc'});
       if(url.includes('/upload/abc/')) return Response.json({processed:true,valid:true,version});
       if(url.endsWith('/versions/')){
@@ -26,7 +27,7 @@ for(const store of ['firefox','edge']){
     process.argv[2]=store;
     process.stdout.write('[mock] ');
     await import('../tools/stores/publish.mjs?'+store+current);
-    assert.deepEqual(calls,current?['GET']:store==='edge'?['GET','POST','GET','POST','GET']:['GET','POST','GET','POST']);
+    assert.deepEqual(calls,current?['GET']:store==='edge'?['GET','POST','GET','POST','GET']:['GET','GET','POST','GET','POST']);
   }
 }
 console.log('Mock store checks passed');
