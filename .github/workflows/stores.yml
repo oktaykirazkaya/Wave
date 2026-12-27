@@ -1,0 +1,53 @@
+name: Wave extension stores
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      store:
+        type: choice
+        options: [check, firefox, edge, both]
+        default: check
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: wave-store-publish
+  cancel-in-progress: false
+jobs:
+  stores:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.ref, 'refs/tags/v'))
+    strategy:
+      fail-fast: false
+      matrix:
+        store: [firefox, edge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test and package
+        run: |
+          node tests/capture.cjs
+          node tests/video.cjs
+          node tools/stores/build.mjs
+          node tests/stores.mjs
+      - name: Submit Firefox
+        if: matrix.store == 'firefox' && (github.event_name == 'release' || inputs.store == 'both' || inputs.store == 'firefox')
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: node tools/stores/publish.mjs firefox
+      - name: Submit Edge
+        if: matrix.store == 'edge' && (github.event_name == 'release' || inputs.store == 'both' || inputs.store == 'edge')
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: node tools/stores/publish.mjs edge
